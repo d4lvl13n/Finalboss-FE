@@ -1,74 +1,105 @@
 .page {
+  --map-toolbar-height: 56px;
   min-height: 100vh;
-  padding: calc(var(--top-h) + 18px) 0 70px;
+  padding-bottom: 60px;
   color: var(--bone);
   background: var(--night);
 }
 
-.shell {
-  width: min(1800px, 100% - 40px);
+.belowMap {
+  width: min(1440px, 100% - 32px);
   margin-inline: auto;
 }
 
-.heading {
-  margin-bottom: 16px;
+.toolbar {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--map-toolbar-height);
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--pit);
 }
 
-.back,
-.hubLink {
+.title,
+.control,
+.back {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--gold);
+}
+
+.title h1 {
+  font: 400 17px/1.15 var(--font-display), sans-serif;
+}
+
+.control,
+.back,
+.explorer button,
+.filterPanel select {
+  min-height: 42px;
+  border: 1px solid var(--line);
+  background: var(--pit);
+  color: var(--bone);
+}
+
+.control,
+.back,
+.explorer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 10px;
+  font-size: 14px;
   font-weight: 700;
 }
 
+.back {
+  width: 42px;
+  padding: 0;
+  border-color: transparent;
+  color: var(--gold);
+}
+
+.control:hover,
 .back:hover,
-.hubLink:hover,
-.guide:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.filterPanel select:hover,
+.explorer button:not(:disabled):hover {
+  border-color: var(--pin, var(--gold));
 }
 
-.heading h1 {
-  margin: 7px 0 5px;
-  font: 400 clamp(27px, 3.8vw, 46px)/1.13 var(--font-display), sans-serif;
-  text-wrap: balance;
+.explorer button[aria-pressed="true"],
+.filters[open] > summary {
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 15%, var(--pit));
+  color: var(--gold);
 }
 
-.heading p {
-  max-width: 58ch;
-  color: var(--fog);
-  margin: 0;
-  font-size: 17px;
+.explorer button:disabled {
+  opacity: .45;
 }
 
-.toolbar,
-.mapTop,
-.progress,
-.resultsBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.toolbar {
-  flex-wrap: wrap;
-  margin-bottom: 14px;
+.searchBox {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  width: min(100%, 540px);
+  min-width: 0;
 }
 
 .search {
   display: flex;
   align-items: center;
-  gap: 9px;
-  flex: 1 1 260px;
-  max-width: 420px;
-  padding-inline: 12px;
-  min-width: 0;
+  gap: 8px;
+  padding-inline: 10px;
   border: 1px solid var(--line);
-  background: var(--pit);
   color: var(--fog);
+  background: var(--night);
 }
 
 .search:focus-within {
@@ -76,56 +107,130 @@
 }
 
 .search input {
-  padding-block: 11px;
-  background: transparent;
-  flex: 1;
+  width: 100%;
   min-width: 0;
+  height: 40px;
   border: 0;
-  color: var(--bone);
   outline: none;
+  background: transparent;
+  color: var(--bone);
+  font-size: 16px;
 }
 
 .search input::placeholder {
   color: var(--fog);
 }
 
-.categories,
-.zoom,
-.actions,
-.resultFilters {
+.matches,
+.filterPanel {
+  position: absolute;
+  top: calc(100% + 6px);
+  max-height: 60vh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  background: var(--pit);
+  box-shadow: 0 12px 32px #0a071abf;
+}
+
+.matches {
+  inset-inline: 0;
+}
+
+.matches a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 12px;
+}
+
+.matches a:hover,
+.matches a:focus-visible {
+  background: var(--stone);
+  color: var(--gold);
+}
+
+.matches li + li,
+.allMatches {
+  border-top: 1px solid var(--line);
+}
+
+.matches a svg {
+  flex-shrink: 0;
+  color: var(--pin);
+}
+
+.matches a small {
+  display: block;
+  color: var(--fog);
+}
+
+.matches p {
+  padding: 10px 12px;
+  color: var(--fog);
+}
+
+.filters {
+  position: relative;
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.listLink {
+  grid-column: 4;
+  grid-row: 1;
+}
+
+.filters summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.filters summary::-webkit-details-marker {
+  display: none;
+}
+
+.filterCount {
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.filterPanel {
+  right: 0;
+  width: min(275px, 100vw - 24px);
+  display: grid;
+  gap: 9px;
+  padding: 12px;
+}
+
+.filterPanel label {
+  display: grid;
+  gap: 4px;
+  color: var(--fog);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.filterPanel select {
+  width: 100%;
+  padding: 6px 8px;
+  font-size: 15px;
+}
+
+.filterPanel .remaining {
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  gap: 7px;
+}
+
+.remaining input {
+  accent-color: var(--gold);
+}
+
+.actions {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-}
-
-.explorer button,
-.resultFilters select {
-  border: 1px solid var(--line);
-  background: var(--pit);
-  min-height: 42px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 7px 11px;
-  color: var(--bone);
-  font-weight: 700;
-  font-size: 14px;
-}
-
-.explorer button:not(:disabled):hover,
-.resultFilters select:hover {
-  border-color: var(--pin, var(--gold));
-}
-
-.explorer button[aria-pressed="true"] {
-  border-color: var(--pin, var(--gold));
-  background: color-mix(in srgb, var(--pin, var(--gold)) 15%, var(--pit));
-  color: var(--pin, var(--gold));
-}
-
-.explorer button:disabled {
-  opacity: .45;
 }
 
 .cards { --pin: var(--gold); }
@@ -147,23 +252,11 @@
 
 .collectionGuide a:hover { text-decoration: underline; }
 
-.categories svg {
-  color: var(--pin);
-}
-
 .board {
+  position: relative;
   background: var(--pit);
-  border: 1px solid var(--line);
 }
 
-.mapTop {
-  min-height: 49px;
-  padding: 4px 12px;
-  border-bottom: 1px solid var(--line);
-}
-
-.mapMeta,
-.mapArea,
 .place {
   display: flex;
   align-items: center;
@@ -172,28 +265,27 @@
   font-weight: 700;
 }
 
-.mapMeta {
-  gap: 18px;
-}
-
-.mapArea svg {
-  color: var(--gold);
-  flex-shrink: 0;
-}
-
 .zoom {
-  flex-wrap: nowrap;
+  position: absolute;
+  z-index: 3;
+  right: 14px;
+  bottom: 14px;
+  display: grid;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  background: var(--pit);
+  box-shadow: 0 3px 14px #0a071a91;
 }
 
 .zoom button {
-  width: 40px;
-  min-height: 40px;
+  width: 42px;
   padding: 0;
 }
 
 .viewport {
-  height: clamp(500px, 73vh, 1050px);
-  height: clamp(500px, 73svh, 1050px);
+  height: max(350px, calc(100vh - var(--map-toolbar-height)));
+  height: max(350px, calc(100svh - var(--map-toolbar-height)));
   overflow: auto;
   overflow-anchor: none;
   background: #15112b;
@@ -300,16 +392,15 @@
 }
 
 .scaleNote {
-  padding: 9px 12px;
-  border-top: 1px solid var(--line);
+  padding: 10px 0 0;
   color: var(--fog);
   font-size: 13px;
 }
 
 .progress {
+  display: flex;
+  align-items: center;
   gap: 8px;
-  padding-left: 18px;
-  border-left: 1px solid var(--line);
   text-transform: uppercase;
   font-size: 12px;
   letter-spacing: .05em;
@@ -446,6 +537,11 @@
   line-height: 1.45;
 }
 
+.guide:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .guide {
   display: inline-flex;
   align-items: center;
@@ -513,6 +609,10 @@
 }
 
 .resultsBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   flex-wrap: wrap;
   margin-bottom: 12px;
 }
@@ -576,13 +676,6 @@
   line-height: 1.42;
 }
 
-.hubLink {
-  margin-block: 10px;
-  padding: 10px 14px;
-  background: var(--pit);
-  border: 1px solid var(--line);
-}
-
 @media (max-width: 700px) {
   .drawer {
     --drawer-x: 0;
@@ -605,63 +698,57 @@
   }
 }
 
-@media (max-width: 500px) {
-  .shell {
-    width: calc(100% - 24px);
-  }
-
-  .heading {
-    margin-bottom: 16px;
-  }
-
-  .heading p {
-    font-size: 15px;
+@media (max-width: 560px) {
+  .page {
+    --map-toolbar-height: 101px;
   }
 
   .toolbar {
-    gap: 8px;
+    grid-template-columns: minmax(0, 1fr) max-content max-content;
+    gap: 5px 6px;
+    padding: 5px 8px;
   }
 
-  .search {
-    max-width: none;
+  .title {
+    gap: 4px;
   }
 
-  .categories {
+  .title h1 {
+    font-size: 15px;
+  }
+
+  .back {
+    width: 38px;
+    flex-shrink: 0;
+  }
+
+  .searchBox {
+    grid-column: 1 / -1;
+    grid-row: 2;
     width: 100%;
   }
 
-  .categories button {
-    flex-shrink: 0;
-    padding: 6px 8px;
-    font-size: 13px;
+  .filters {
+    position: static;
+    grid-column: 2;
   }
 
-  .categories button svg {
-    display: none;
+  .listLink {
+    grid-column: 3;
   }
 
-  .viewport {
-    height: clamp(370px, 65vh, 620px);
-    height: clamp(370px, 65svh, 620px);
+  .filterPanel {
+    right: 8px;
+    z-index: 1;
   }
 
-  .mapMeta {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 1px;
-  }
-
-  .progress {
-    padding: 0;
-    border: 0;
+  .zoom {
+    right: 8px;
+    bottom: 8px;
   }
 
   .progress progress {
     width: 42px;
-  }
-
-  .mapTop {
-    padding-inline: 8px;
   }
 
   .marker {

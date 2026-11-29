@@ -1,8 +1,9 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
-import { ArrowLeft, ArrowUpRight, Check, ChevronRight, CreditCard, Feather, Flag, Gem, Link2, Map, MapPin, Minus, Plus, RotateCcw, ScanLine, Search, Timer, Watch, Waves, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Check, ChevronRight, CreditCard, Feather, Flag, Gem, Link2, List, Map, MapPin, Minus, Plus, RotateCcw, ScanLine, Search, SlidersHorizontal, Timer, Watch, Waves, X } from 'lucide-react';
 
 import AdSlot from '@/app/components/Section/AdSlot';
 import { cardCollectionGuide, cardCollections, leonidaMap, mapLabels, type CardCollection, type LocalizedMapLocation, type MapCategory, type MapPoint, type MapRegion } from '@/app/lib/gta6-map';
@@ -63,6 +64,7 @@ export default function Gta6MapExplorer({
   const [openGroup, setOpenGroup] = useState<MarkerGroup>();
   const [found, setFound] = useState<string[]>([]);
   const [query, setQuery] = useState('');
+  const [searchActive, setSearchActive] = useState(false);
   const [category, setCategory] = useState<MapCategory | 'all'>('all');
   const [collection, setCollection] = useState<CardCollection | 'all'>('all');
   const [region, setRegion] = useState<MapRegion | 'all'>('all');
@@ -72,6 +74,8 @@ export default function Gta6MapExplorer({
   const [zoom, setZoom] = useState<number | null>(null);
   const [copyStatus, setCopyStatus] = useState('');
   const viewport = useRef<HTMLDivElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const filters = useRef<HTMLDetailsElement>(null);
   const drawer = useRef<HTMLDialogElement>(null);
   const closeControl = useRef<HTMLButtonElement>(null);
   const opener = useRef<HTMLElement>();
@@ -121,6 +125,15 @@ export default function Gta6MapExplorer({
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    function closeOnOutsidePress(event: globalThis.PointerEvent) {
+      const panel = filters.current;
+      if (panel?.open && !panel.contains(event.target as Node)) panel.open = false;
+    }
+    document.addEventListener('pointerdown', closeOnOutsidePress);
+    return () => document.removeEventListener('pointerdown', closeOnOutsidePress);
+  }, []);
+
   const fit = Math.min(size.width / leonidaMap.width, size.height / leonidaMap.height);
   const keysWidth = size.width <= 500 ? 0.41 : 0.46;
   const keysFit = Math.min(size.width / (leonidaMap.width * keysWidth), size.height / (leonidaMap.height * 0.17));
@@ -156,22 +169,26 @@ export default function Gta6MapExplorer({
   );
   const selected = locations.find(item => item.id === selectedId);
   const groups = width && height ? groupMarkers(visible, width, height) : [];
+  const filterCount = Number(category !== 'all') + Number(region !== 'all') +
+    Number(activeCollection !== 'all') + Number(onlyMissing);
+  const showMatches = searchActive && Boolean(term);
 
   function select(event: MouseEvent<HTMLAnchorElement>, item: LocalizedMapLocation, fromList = false) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     opener.current = event.currentTarget;
-    showLocation(item);
-    if (fromList && item.position && viewport.current && scene.current) {
-      if (viewZoom < keysZoom) changeZoom(null, item.position);
-      else centerMap(viewport.current, scene.current, item.position);
-    }
+    showLocation(item, fromList);
   }
 
-  function showLocation(item: LocalizedMapLocation) {
+  function showLocation(item: LocalizedMapLocation, focusOnMap = false) {
+    setSearchActive(false);
     setSelectedId(item.id);
     setCopyStatus('');
     window.history.replaceState(null, '', `#${markerId(item.id)}`);
+    if (focusOnMap && item.position && viewport.current && scene.current) {
+      if (viewZoom < keysZoom) changeZoom(null, item.position);
+      else centerMap(viewport.current, scene.current, item.position);
+    }
   }
 
   function clearLocation() {
@@ -260,64 +277,110 @@ export default function Gta6MapExplorer({
 
   return (
     <div className={styles.explorer}>
-      {ready && (
-        <div className={styles.toolbar}>
-          <label className={styles.search}>
-            <Search size={19} aria-hidden="true" />
-            <span className="sr-only">{t.search}</span>
-            <input type="search" value={query} placeholder={t.searchHint} onChange={event => { setQuery(event.target.value); setCopyStatus(''); }} />
-          </label>
-          <div className={styles.categories} aria-label={t.stops}>
-            <button type="button" aria-pressed={category === 'all'} onClick={() => { setCategory('all'); setCopyStatus(''); }}>{t.all}</button>
-            {categories.map(key => {
-              const Icon = categoryIcons[key];
-              return (
-                <button key={key} className={styles[key]} type="button" aria-pressed={category === key} onClick={() => { setCategory(key); setCopyStatus(''); }}>
-                  <Icon size={16} aria-hidden="true" /> {t.categories[key]}
-                </button>
-              );
-            })}
-          </div>
-          <div className={styles.resultFilters}>
-            <label>
-              <span className="sr-only">{t.region}</span>
-              <select value={region} onChange={event => chooseRegion(event.target.value as MapRegion | 'all')}>
-                <option value="all">{t.allRegions}</option>
-                {regions.map(area => <option key={area} value={area}>{area}</option>)}
-              </select>
-            </label>
-            {category === 'cards' && (
-              <label>
-                <span className="sr-only">{t.collection}</span>
-                <select value={collection} onChange={event => setCollection(event.target.value as CardCollection | 'all')}>
-                  <option value="all">{t.allCollections}</option>
-                  {collections.map(name => <option key={name} value={name}>{name} ({cardCollections[name]})</option>)}
-                </select>
-              </label>
-            )}
-            <button type="button" aria-pressed={onlyMissing} onClick={() => { setOnlyMissing(value => !value); setCopyStatus(''); }}>{t.remaining}</button>
-          </div>
+      <header className={styles.toolbar}>
+        <div className={styles.title}>
+          <Link href="/game/gta-6" className={styles.back} aria-label={t.backToHub} title={t.backToHub}>
+            <ArrowLeft size={19} aria-hidden="true" />
+          </Link>
+          <h1><span className="sr-only">{t.title}</span><span aria-hidden="true">{t.shortTitle}</span></h1>
         </div>
-      )}
+        {ready && (
+          <>
+            <form className={styles.searchBox} role="search" onSubmit={event => {
+              event.preventDefault();
+              if (!term || !visible[0]) return;
+              opener.current = searchInput.current ?? undefined;
+              showLocation(visible[0], true);
+            }} onBlur={event => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setSearchActive(false);
+            }} onKeyDown={event => {
+              if (event.key === 'Escape' && showMatches) {
+                event.preventDefault();
+                searchInput.current?.focus();
+                setSearchActive(false);
+              }
+            }}>
+              <label className={styles.search}>
+                <Search size={17} aria-hidden="true" />
+                <span className="sr-only">{t.search}</span>
+                <input ref={searchInput} type="search" value={query} placeholder={t.searchHint}
+                  onFocus={() => {
+                    if (filters.current) filters.current.open = false;
+                    setSearchActive(true);
+                  }}
+                  onChange={event => { setQuery(event.target.value); setSearchActive(true); }} />
+              </label>
+              {showMatches && (
+                <div className={styles.matches}>
+                  {visible.length ? (
+                    <>
+                      <ul>
+                        {visible.slice(0, 6).map(item => {
+                          const Icon = categoryIcons[item.category];
+                          return (
+                            <li key={item.id} className={styles[item.category]}>
+                              <a href={`#${markerId(item.id)}`} onClick={event => select(event, item, true)}>
+                                <Icon size={16} aria-hidden="true" />
+                                <span><strong>{item.name}</strong><small>{item.region} · {t.categories[item.category]}</small></span>
+                              </a>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                      {visible.length > 6 && <a className={styles.allMatches} href="#gta6-map-results" onClick={() => setSearchActive(false)}>{t.showList} ({visible.length})</a>}
+                    </>
+                  ) : <p role="status">{t.empty}</p>}
+                </div>
+              )}
+            </form>
+            <details ref={filters} className={styles.filters} onKeyDown={event => {
+              if (event.key === 'Escape' && event.currentTarget.open) {
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector('summary')?.focus();
+              }
+            }}>
+              <summary className={styles.control}>
+                <SlidersHorizontal size={17} aria-hidden="true" /> {t.filters}
+                {filterCount > 0 && <span className={styles.filterCount}>{filterCount}</span>}
+              </summary>
+              <div className={styles.filterPanel}>
+                <label>
+                  {t.category}
+                  <select value={category} onChange={event => setCategory(event.target.value as MapCategory | 'all')}>
+                    <option value="all">{t.all}</option>
+                    {categories.map(key => <option key={key} value={key}>{t.categories[key]}</option>)}
+                  </select>
+                </label>
+                <label>
+                  {t.region}
+                  <select value={region} onChange={event => chooseRegion(event.target.value as MapRegion | 'all')}>
+                    <option value="all">{t.allRegions}</option>
+                    {regions.map(area => <option key={area} value={area}>{area}</option>)}
+                  </select>
+                </label>
+                {category === 'cards' && (
+                  <label>
+                    {t.collection}
+                    <select value={collection} onChange={event => setCollection(event.target.value as CardCollection | 'all')}>
+                      <option value="all">{t.allCollections}</option>
+                      {collections.map(name => <option key={name} value={name}>{name} ({cardCollections[name]})</option>)}
+                    </select>
+                  </label>
+                )}
+                <label className={styles.remaining}>
+                  <input type="checkbox" checked={onlyMissing} onChange={event => setOnlyMissing(event.target.checked)} /> {t.remaining}
+                </label>
+                {filterCount > 0 && <button type="button" onClick={clearFilters}>{t.reset}</button>}
+              </div>
+            </details>
+          </>
+        )}
+        <a href="#gta6-map-results" className={`${styles.control} ${styles.listLink}`} aria-label={t.showList} title={t.showList}>
+          <List size={19} aria-hidden="true" />
+        </a>
+      </header>
 
       <div className={styles.board}>
-        <div className={styles.mapTop}>
-          <div className={styles.mapMeta}>
-            <span className={styles.mapArea}><MapPin size={17} aria-hidden="true" /> {region === 'all' ? 'Leonida' : region}</span>
-            <div className={styles.progress}>
-              <span aria-live="polite">{found.length} / {locations.length} {t.found.toLowerCase()}</span>
-              <progress value={found.length} max={locations.length} aria-label={t.found} />
-            </div>
-          </div>
-          {ready && !mapFailed && (
-            <div className={styles.zoom}>
-              <button type="button" aria-label={t.overview} title={t.overview} aria-pressed={viewZoom === 1} onClick={() => changeZoom(1, overviewCenter)}><Map size={17} /></button>
-              <button type="button" aria-label={t.fit} title={t.fit} onClick={() => changeZoom(null, keysCenter)}><RotateCcw size={16} /></button>
-              <button type="button" aria-label={t.minus} disabled={viewZoom <= 1} onClick={() => changeZoom(Math.max(1, viewZoom / 1.5))}><Minus size={18} /></button>
-              <button type="button" aria-label={t.plus} disabled={viewZoom >= maximumZoom} onClick={() => changeZoom(Math.min(maximumZoom, viewZoom * 1.5))}><Plus size={18} /></button>
-            </div>
-          )}
-        </div>
         <div className={styles.viewport} ref={viewport} tabIndex={0} role="region" aria-label={t.map}
           data-zoomed={viewZoom > 1} onPointerDown={startDrag} onPointerMove={moveDrag}
           onLostPointerCapture={() => { drag.current = undefined; }}>
@@ -362,13 +425,14 @@ export default function Gta6MapExplorer({
               width={leonidaMap.width} height={leonidaMap.height} unoptimized onError={() => setMapFailed(true)} />
           )}
         </div>
-        <p className={styles.scaleNote}>
-          <a href={leonidaMap.source}>{t.mapCredit}</a> · {t.mapPrecision}
-          <br />
-          {t.coordinateCredit} <a href="https://github.com/fbritoferreira/gta6">Open GTA 6 Map</a> (
-          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) ·
-          {' '}<a href="https://progressbar.gg/gta6/map/">Progress Bar</a>
-        </p>
+        {ready && !mapFailed && (
+          <div className={styles.zoom}>
+            <button type="button" aria-label={t.overview} title={t.overview} aria-pressed={viewZoom === 1} onClick={() => changeZoom(1, overviewCenter)}><Map size={17} /></button>
+            <button type="button" aria-label={t.fit} title={t.fit} onClick={() => changeZoom(null, keysCenter)}><RotateCcw size={16} /></button>
+            <button type="button" aria-label={t.plus} title={t.plus} disabled={viewZoom >= maximumZoom} onClick={() => changeZoom(Math.min(maximumZoom, viewZoom * 1.5))}><Plus size={18} /></button>
+            <button type="button" aria-label={t.minus} title={t.minus} disabled={viewZoom <= 1} onClick={() => changeZoom(Math.max(1, viewZoom / 1.5))}><Minus size={18} /></button>
+          </div>
+        )}
       </div>
 
       <dialog ref={drawer} className={styles.drawer} aria-labelledby="gta6-location-title" onClose={closeDrawer}
@@ -439,44 +503,58 @@ export default function Gta6MapExplorer({
         )}
       </dialog>
 
-      <div className={styles.adSpace}>
-        <span>{t.ad}</span>
-        <AdSlot id="gta6-map-after-map" />
-      </div>
+      <div className={styles.belowMap}>
+        <p className={styles.scaleNote}>
+          <a href={leonidaMap.source}>{t.mapCredit}</a> · {t.mapPrecision}
+          <br />
+          {t.coordinateCredit} <a href="https://github.com/fbritoferreira/gta6">Open GTA 6 Map</a> (
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) ·
+          {' '}<a href="https://progressbar.gg/gta6/map/">Progress Bar</a>
+        </p>
 
-      <section className={styles.results} aria-labelledby="gta6-map-results">
-        <div className={styles.resultsBar}>
-          <h2 id="gta6-map-results">{t.stops} <span>{visible.length}</span></h2>
+        <div className={styles.adSpace}>
+          <span>{t.ad}</span>
+          <AdSlot id="gta6-map-after-map" />
         </div>
-        {category === 'cards' && <p className={styles.collectionGuide}><a href={cardCollectionGuide(locale)}>{t.collectionGuide}</a></p>}
-        <ul className={styles.list}>
-          {visible.map(item => {
-            const isFound = found.includes(item.id);
-            const Icon = isFound ? Check : categoryIcons[item.category];
-            return (
-              <li key={item.id} id={markerId(item.id)} className={styles[item.category]}>
-                <a href={ready ? `#${markerId(item.id)}` : item.href} onClick={event => select(event, item, true)}
-                  aria-haspopup={ready ? 'dialog' : undefined}
-                  aria-current={selected?.id === item.id ? 'location' : undefined}>
-                  <Icon size={20} aria-hidden="true" />
-                  <span><strong>{item.name}</strong><small>{item.region} · {item.collection ?? t.categories[item.category]}{item.precision === 'unmapped' && ` · ${t.unmapped}`}{isFound && ` · ${t.found}`}</small></span>
-                </a>
-                <p>{item.directions}</p>
-              </li>
-            );
-          })}
-        </ul>
-        {visible.length === 0 && (
-          <div className={styles.empty}>
-            <p>{activeCollection !== 'all' && !locations.some(item => item.collection === activeCollection) ? t.noCollection : t.empty}</p>
-            <button type="button" onClick={clearFilters}>{t.reset}</button>
-          </div>
-        )}
-      </section>
 
-      <div className={styles.adSpace} hidden={visible.length <= 6}>
-        <span>{t.ad}</span>
-        <AdSlot id="gta6-map-after-list" />
+        <section className={styles.results} aria-labelledby="gta6-map-results">
+          <div className={styles.resultsBar}>
+            <h2 id="gta6-map-results" tabIndex={-1}>{t.stops} <span>{visible.length}</span></h2>
+            <div className={styles.progress}>
+              <span aria-live="polite">{found.length} / {locations.length} {t.found.toLowerCase()}</span>
+              <progress value={found.length} max={locations.length} aria-label={t.found} />
+            </div>
+          </div>
+          {category === 'cards' && <p className={styles.collectionGuide}><a href={cardCollectionGuide(locale)}>{t.collectionGuide}</a></p>}
+          <ul className={styles.list}>
+            {visible.map(item => {
+              const isFound = found.includes(item.id);
+              const Icon = isFound ? Check : categoryIcons[item.category];
+              return (
+                <li key={item.id} id={markerId(item.id)} className={styles[item.category]}>
+                  <a href={ready ? `#${markerId(item.id)}` : item.href} onClick={event => select(event, item, true)}
+                    aria-haspopup={ready ? 'dialog' : undefined}
+                    aria-current={selected?.id === item.id ? 'location' : undefined}>
+                    <Icon size={20} aria-hidden="true" />
+                    <span><strong>{item.name}</strong><small>{item.region} · {item.collection ?? t.categories[item.category]}{item.precision === 'unmapped' && ` · ${t.unmapped}`}{isFound && ` · ${t.found}`}</small></span>
+                  </a>
+                  <p>{item.directions}</p>
+                </li>
+              );
+            })}
+          </ul>
+          {visible.length === 0 && (
+            <div className={styles.empty}>
+              <p>{activeCollection !== 'all' && !locations.some(item => item.collection === activeCollection) ? t.noCollection : t.empty}</p>
+              <button type="button" onClick={clearFilters}>{t.reset}</button>
+            </div>
+          )}
+        </section>
+
+        <div className={styles.adSpace} hidden={visible.length <= 6}>
+          <span>{t.ad}</span>
+          <AdSlot id="gta6-map-after-list" />
+        </div>
       </div>
     </div>
   );
