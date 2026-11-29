@@ -94,6 +94,9 @@ export default function Gta6MapExplorer({
         drawer.current?.close();
         return;
       }
+      // The fragment also points to the server-rendered list for no-JS readers.
+      // With the map active, keep that deep link at the map instead of the list.
+      window.scrollTo(0, 0);
       if (!item.position) return;
       if (viewport.current && scene.current) centerMap(viewport.current, scene.current, item.position);
       else zoomCenter.current = item.position;
@@ -200,6 +203,7 @@ export default function Gta6MapExplorer({
   }
 
   function closeDrawer() {
+    if (selectedId && !opener.current) window.scrollTo(0, 0);
     clearLocation();
     setOpenGroup(undefined);
     const target = opener.current?.isConnected ? opener.current : viewport.current;
@@ -346,14 +350,14 @@ export default function Gta6MapExplorer({
               <div className={styles.filterPanel}>
                 <label>
                   {t.category}
-                  <select value={category} onChange={event => setCategory(event.target.value as MapCategory | 'all')}>
+                  <select aria-label={t.category} value={category} onChange={event => setCategory(event.target.value as MapCategory | 'all')}>
                     <option value="all">{t.all}</option>
                     {categories.map(key => <option key={key} value={key}>{t.categories[key]}</option>)}
                   </select>
                 </label>
                 <label>
                   {t.region}
-                  <select value={region} onChange={event => chooseRegion(event.target.value as MapRegion | 'all')}>
+                  <select aria-label={t.region} value={region} onChange={event => chooseRegion(event.target.value as MapRegion | 'all')}>
                     <option value="all">{t.allRegions}</option>
                     {regions.map(area => <option key={area} value={area}>{area}</option>)}
                   </select>
@@ -361,7 +365,7 @@ export default function Gta6MapExplorer({
                 {category === 'cards' && (
                   <label>
                     {t.collection}
-                    <select value={collection} onChange={event => setCollection(event.target.value as CardCollection | 'all')}>
+                    <select aria-label={t.collection} value={collection} onChange={event => setCollection(event.target.value as CardCollection | 'all')}>
                       <option value="all">{t.allCollections}</option>
                       {collections.map(name => <option key={name} value={name}>{name} ({cardCollections[name]})</option>)}
                     </select>
