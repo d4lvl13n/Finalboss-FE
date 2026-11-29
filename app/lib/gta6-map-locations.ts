@@ -374,6 +374,15 @@ export const sectorPoints: Partial<Record<string, MapPoint>> = {
 
 export const additionalLocations: AddedMapLocation[] = [
   {
+    id: "crowex-kaleidoscope-casanova",
+    name: {"en": "Crowex Octane “Kaleidoscope”", "fr": "Crowex Octane « Kaleidoscope »"},
+    category: "watches",
+    region: "Casanova Island",
+    directions: {"en": "Find the waterfront villa on Casanova Island’s north shore. Go around to the pool and use the side glass door. Upstairs, the rainbow watch is on the round table beside the red armchair in the bedroom facing the water.", "fr": "Repérez la villa au bord de l’eau sur la rive nord de Casanova Island. Contournez-la jusqu’à la piscine et entrez par la porte vitrée latérale. À l’étage, la montre arc-en-ciel est sur la table ronde près du fauteuil rouge, dans la chambre qui donne sur l’eau."},
+    guide: {"en": "/gta-6-waink-scan-locations#luxury-watch-locations", "fr": "/gta-6-emplacements-des-scans-waink-dans-monuments-sculptures-et-tags-no-flusher#luxury-watch-locations"},
+    position: [4540.1, 3724.0],
+  },
+  {
     id: "vanessas-growler-garage",
     name: {"en": "Vanessa’s garage · Pink Growler", "fr": "Garage de Vanessa · Growler rose"},
     category: "secrets",
