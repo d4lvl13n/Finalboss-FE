@@ -374,6 +374,17 @@ export const sectorPoints: Partial<Record<string, MapPoint>> = {
 
 export const additionalLocations: AddedMapLocation[] = [
   {
+    id: "vanessas-growler-garage",
+    name: {"en": "Vanessa’s garage · Pink Growler", "fr": "Garage de Vanessa · Growler rose"},
+    category: "secrets",
+    region: "La Perle",
+    directions: {"en": "In Chapter 3, head to Aline’s Thrift Store on Del Rio Boulevard. Pass to the right of Auntie’s Place, cross the lot and enter 92665 at the keypad under the pink bow, just left of the chain-link gate.", "fr": "Au chapitre 3, rejoignez Aline’s Thrift Store sur Del Rio Boulevard. Passez à droite d’Auntie’s Place, traversez le parking et entrez 92665 sous le nœud rose, juste à gauche du portail grillagé."},
+    guide: {"en": "/gta-6-vanessas-growler-garage-code-location", "fr": "/gta-6-growler-vanessa-code-garage"},
+    position: [3874.3, 3733.3],
+    verifiedInVideo: true,
+    image: {"file": {"en": "https://backend.finalboss.io/wp-content/uploads/2026/11/gta-6-vanessas-garage-92665-keypad.webp", "fr": "https://backend.finalboss.fr/wp-content/uploads/2026/11/gta-6-vanessas-garage-92665-keypad.webp"}, "alt": {"en": "Pink bow and keypad beside Vanessa’s garage door, with code 92665 visible in the notes", "fr": "Nœud rose et clavier à droite du rideau, avec le code 92665 affiché dans les notes"}},
+  },
+  {
     id: "tootsie-howe-dairy",
     name: {"en": "Tootsie the talking cow", "fr": "Tootsie, la vache qui parle"},
     category: "secrets",
