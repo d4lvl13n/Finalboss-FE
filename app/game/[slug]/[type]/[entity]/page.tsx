@@ -36,12 +36,12 @@ const TYPE_LABEL: Record<string, string> = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const detail = getLocalEntity(params.slug, params.type, params.entity);
-  if (!detail) return { title: 'Not found | FinalBoss.io' };
+  if (!detail) return { title: 'Not found' };
   const label = TYPE_LABEL[params.type] || 'Guide';
   const name = detail.entity.canonicalName;
   const game = detail.game.canonicalName;
   return buildPageMetadata({
-    title: `${name} ${label} — ${game} | FinalBoss.io`,
+    title: `${name} ${label} — ${game}`,
     description: `${name} in ${game}: role, playstyle, tier rating, skills and synergies.`.slice(0, 200),
     path: `/game/${params.slug}/${params.type}/${params.entity}`,
     type: 'website',

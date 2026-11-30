@@ -11,7 +11,7 @@ import { getAllGuides } from '@/app/lib/handhelds/guides';
 export const revalidate = 3600;
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Handheld Gaming PC Buying Guides (2026) | FinalBoss.io',
+  title: 'Handheld Gaming PC Buying Guides (2026)',
   description:
     'Hand-picked handheld gaming PC rankings for every budget and use case — best under $500, Steam Deck alternatives, Windows handhelds, OLED screens, emulation and the SteamOS vs. Windows debate.',
   path: '/handhelds/guides',

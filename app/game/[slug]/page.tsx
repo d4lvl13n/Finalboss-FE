@@ -10,6 +10,8 @@ import { absoluteUrl, buildPageMetadata } from '@/app/lib/seo';
 import { IGDBGame } from '@/app/types/igdb';
 import { fetchAllGameTags } from '@/app/lib/fetchAllGameTags';
 import siteConfig from '@/app/lib/siteConfig';
+import { breadcrumbJsonLd } from '@/app/lib/jsonld';
+import { t } from '@/app/lib/i18n';
 import { getGameHub, localGameSlugs, getLocalGameData } from '@/app/lib/game-hub/provider';
 import GameplayHub, { buildGameplayJsonLd } from '@/app/components/game-hub/GameplayHub';
 import Gta6Hub, { gta6HubCopy } from '@/app/components/game-hub/Gta6Hub';
@@ -119,11 +121,35 @@ function buildVideoGameJsonLd(game: IGDBGame, canonicalUrl: string) {
             '@type': 'AggregateRating',
             ratingValue: Math.round(game.rating * 10) / 10,
             bestRating: 100,
+            worstRating: 0,
             ratingCount: game.rating_count,
           },
         }
       : {}),
   };
+}
+
+/** Home > Games > this game, for every kind of page served from this route. */
+function gameBreadcrumbJsonLd(name: string, slug: string) {
+  return breadcrumbJsonLd([
+    { name: t('breadcrumb.home'), path: '/' },
+    { name: t('nav.games'), path: '/games' },
+    { name, path: `/game/${slug}` },
+  ]);
+}
+
+/**
+ * The local hub builds its own two-step breadcrumb (Games > name, English only)
+ * inside its graph. Swap it for the full, localized one so the page carries a
+ * single BreadcrumbList.
+ */
+function localHubJsonLd(hub: NonNullable<Awaited<ReturnType<typeof getGameHub>>>, slug: string) {
+  const ld = buildGameplayJsonLd(hub, slug) as Record<string, unknown>;
+  const nodes = Array.isArray(ld['@graph']) ? (ld['@graph'] as Array<Record<string, unknown>>) : [];
+  const crumb = Object.fromEntries(
+    Object.entries(gameBreadcrumbJsonLd(hub.entity.canonicalName, slug)).filter(([key]) => key !== '@context'),
+  );
+  return { ...ld, '@graph': [...nodes.filter((node) => node['@type'] !== 'BreadcrumbList'), crumb] };
 }
 
 function parseIgdbData(raw: unknown): unknown | null {
@@ -503,10 +529,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         return buildPageMetadata({
           title: isGta6Hub(params.slug)
             ? gta6HubCopy[siteConfig.locale].title
-            : `${e.canonicalName} — Classes, Tier List, Codes & Guides`,
+            : t('seoPeople.game.hubTitle', { name: e.canonicalName }),
           description: isGta6Hub(params.slug)
             ? gta6HubCopy[siteConfig.locale].description
-            : (e.description || `Classes, tier list, codes and guides for ${e.canonicalName}.`).slice(0, 200),
+            : (e.description || t('seoPeople.game.hubDescription', { name: e.canonicalName })).slice(0, 200),
           path: `/game/${params.slug}`,
           image,
           ...(screenshotImage ? { imageWidth: 1920, imageHeight: 1080 } : {}),
@@ -524,7 +550,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       const description = buildDescription(gameTag.description || gameData.description || gameData.name);
       const hasArticleContext = hasRelatedPosts(gameTag);
       return buildPageMetadata({
-        title: `${gameData.name} - Game Details`,
+        title: t('seoPeople.game.detailsTitle', { name: gameData.name }),
         description: description || gameData.name,
         path: canonicalPath,
         image: gameData.og_image_url || gameData.cover_url || undefined,
@@ -545,7 +571,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
       const description = buildDescription(gameData.description) || gameData.name;
       return buildPageMetadata({
-        title: `${gameData.name} - Game Details`,
+        title: t('seoPeople.game.detailsTitle', { name: gameData.name }),
         description,
         path: resolvedPath,
         image: gameData.screenshots?.[0] || gameData.cover_url || undefined,
@@ -559,12 +585,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
 
     return {
-      title: 'Game Not Found'
+      title: t('seoPeople.game.notFound')
     };
   } catch (error) {
     console.error('Error generating metadata:', error);
     return {
-      title: 'Error'
+      title: t('seoPeople.game.error')
     };
   }
 }
@@ -586,6 +612,10 @@ export default async function GamePage({ params }: Props) {
           return (
             <>
               <Header />
+              <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(gameBreadcrumbJsonLd('GTA 6', params.slug)) }}
+              />
               <Gta6Hub hub={hub} articles={tag?.posts?.nodes || []} locale={siteConfig.locale} />
               <Footer />
             </>
@@ -608,7 +638,7 @@ export default async function GamePage({ params }: Props) {
             <Header />
             <script
               type="application/ld+json"
-              dangerouslySetInnerHTML={{ __html: JSON.stringify(buildGameplayJsonLd(hub, params.slug)) }}
+              dangerouslySetInnerHTML={{ __html: JSON.stringify(localHubJsonLd(hub, params.slug)) }}
             />
             <GameplayHub hub={hub} slug={params.slug} readNext={readNext} news={news} />
             <Footer />
@@ -653,6 +683,10 @@ export default async function GamePage({ params }: Props) {
           <script
             type="application/ld+json"
             dangerouslySetInnerHTML={{ __html: JSON.stringify(buildVideoGameJsonLd(gameData, canonicalUrl)) }}
+          />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(gameBreadcrumbJsonLd(gameData.name, params.slug)) }}
           />
           <GameDetails
             game={gameData}

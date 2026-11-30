@@ -3,6 +3,53 @@ import siteConfig, { intlLocale } from './siteConfig';
 
 const DEFAULT_OG_IMAGE = `${siteConfig.url}${siteConfig.ogImagePath}`;
 
+// One identity for the whole site in structured data. Pages refer to the
+// publisher and the website by these ids instead of re-describing them, so
+// Google reads one organization, not one per page. Declared in app/layout.tsx.
+export const ORGANIZATION_ID = `${siteConfig.url}/#organization`;
+export const WEBSITE_ID = `${siteConfig.url}/#website`;
+export const publisherRef = { '@id': ORGANIZATION_ID } as const;
+export const FOUNDING_YEAR = '2016';
+
+// The English and French sites share their page addresses: /guides on
+// finalboss.io is /guides on www.finalboss.fr, translated. hreflang links tell
+// search engines which language each one serves. Only emitted on these two
+// production hosts, never on previews or other tenants of this codebase.
+const LANGUAGE_SITES = { en: 'https://finalboss.io', fr: 'https://www.finalboss.fr' } as const;
+
+function hostnameOf(url: string): string {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return '';
+  }
+}
+
+const isLanguagePair = Object.values(LANGUAGE_SITES).some(
+  (origin) => hostnameOf(origin) === hostnameOf(siteConfig.url),
+);
+
+/** hreflang alternates for a path that exists, translated, on both sites. */
+export function languageAlternates(path: string): Record<string, string> | undefined {
+  if (!isLanguagePair) return undefined;
+  const clean = path.startsWith('/') ? path : `/${path}`;
+  return {
+    en: `${LANGUAGE_SITES.en}${clean}`,
+    fr: `${LANGUAGE_SITES.fr}${clean}`,
+    'x-default': `${LANGUAGE_SITES.en}${clean}`,
+  };
+}
+
+// The root layout appends " | <site name>" to every page title. A title that
+// already ends with the brand would show it twice in search results. Only the
+// exact brand is removed: a video titled "Silksong – Final Boss" keeps its words.
+const escapedSiteName = siteConfig.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const BRAND_SUFFIX = new RegExp(`\\s*[|\\-–—]\\s*(?:FinalBoss\\.(?:io|fr)|${escapedSiteName})\\s*$`, 'i');
+
+export function stripBrandSuffix(title: string): string {
+  return title.replace(BRAND_SUFFIX, '').trim() || title;
+}
+
 export function absoluteUrl(path: string | undefined): string {
   if (!path) return siteConfig.url;
   if (path.startsWith('http')) return path;
@@ -21,10 +68,12 @@ type PageMetadataOptions = {
   modifiedTime?: string;
   keywords?: string[];
   robots?: Metadata['robots'];
+  /** Set when the same path exists, translated, on the other language site. */
+  translated?: boolean;
 };
 
 export function buildPageMetadata({
-  title,
+  title: rawTitle,
   description,
   path = '/',
   image = DEFAULT_OG_IMAGE,
@@ -35,9 +84,12 @@ export function buildPageMetadata({
   modifiedTime,
   keywords,
   robots,
+  translated = false,
 }: PageMetadataOptions): Metadata {
+  const title = stripBrandSuffix(rawTitle);
   const url = absoluteUrl(path);
   const imageUrl = absoluteUrl(image);
+  const languages = translated ? languageAlternates(path) : undefined;
   const ogImage: { url: string; secureUrl?: string; width?: number; height?: number } = { url: imageUrl };
   if (imageUrl.startsWith('https://')) ogImage.secureUrl = imageUrl;
   if (imageWidth) ogImage.width = imageWidth;
@@ -53,6 +105,7 @@ export function buildPageMetadata({
     description,
     alternates: {
       canonical: url,
+      ...(languages ? { languages } : {}),
     },
     ...(keywords?.length ? { keywords } : {}),
     ...(robots ? { robots } : {}),

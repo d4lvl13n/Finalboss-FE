@@ -9,11 +9,13 @@
 }
 
 /* ---------- lead ---------- */
-/* Phones: a solid brand-yellow slab, no image (the title is the largest
-   element, so first paint does not wait on a download). 640px and up: the
-   cover art fills the band with the title over it. */
+/* Phones: the brand-yellow title slab comes first (the title stays the first big
+   element), then the cover as a 16:9 block under it. 640px and up: the SAME
+   <img> becomes the background art of the band, with the title over it, so no
+   device downloads two covers. */
 .fb-lead { position: relative; background: var(--gold); color: var(--ink); padding-top: var(--top-h); }
-.fb-lead-bg { display: none; }
+.fb-lead-bg { aspect-ratio: 16 / 9; overflow: hidden; background: var(--pit); view-transition-name: cover; }
+.fb-lead-bg img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .fb-lead-in { position: relative; z-index: 1; padding-top: 14px; padding-bottom: 26px; }
 .fb-lead nav, .fb-lead nav a, .fb-lead nav span, .fb-lead nav svg { color: inherit; }
 .fb-lead h1 {
@@ -34,8 +36,7 @@
   .fb-lead { background: var(--pit); color: var(--bone); }
   .fb-lead-art { min-height: clamp(420px, 58vh, 600px); display: flex; align-items: flex-end; overflow: hidden; }
   .fb-lead-art .fb-lead-in { width: 100%; }
-  .fb-lead-bg { display: block; position: absolute; inset: 0; view-transition-name: cover; }
-  .fb-lead-bg img { width: 100%; height: 100%; object-fit: cover; }
+  .fb-lead-bg { position: absolute; inset: 0; aspect-ratio: auto; }
   .fb-lead-art::after {
     content: "";
     position: absolute;

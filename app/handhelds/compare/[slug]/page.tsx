@@ -37,10 +37,10 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = getComparison(params.slug);
-  if (!c) return { title: 'Comparison not found | FinalBoss.io' };
+  if (!c) return { title: 'Comparison not found' };
   const { handheldA, handheldB } = c;
   return buildPageMetadata({
-    title: `${handheldA.name} vs ${handheldB.name}: Which Handheld Should You Buy? | FinalBoss.io`,
+    title: `${handheldA.name} vs ${handheldB.name}: Which Handheld Should You Buy?`,
     description: c.verdict.slice(0, 200),
     path: `/handhelds/compare/${c.slug}`,
     image: getHandheldImage(handheldA.slug)?.url,

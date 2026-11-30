@@ -7,7 +7,8 @@ import Link from 'next/link';
 import Header from '@/app/components/Header';
 import { t } from '../lib/i18n';
 import Footer from '@/app/components/Footer';
-import { buildPageMetadata } from '@/app/lib/seo';
+import { buildPageMetadata, absoluteUrl, WEBSITE_ID } from '@/app/lib/seo';
+import { breadcrumbJsonLd } from '@/app/lib/jsonld';
 import LaptopCard from '@/app/components/laptops/LaptopCard';
 import { getAllFamilies, allBrands } from '@/app/lib/laptops/queries';
 import { listSpecCategories, listCollections, categoryChipLabel } from '@/app/lib/laptops/categories';
@@ -15,7 +16,7 @@ import { listSpecCategories, listCollections, categoryChipLabel } from '@/app/li
 export const revalidate = 3600;
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Gaming Laptops 2026: Specs, Prices & Reviews | FinalBoss.io',
+  title: 'Gaming Laptops 2026: Specs, Prices & Reviews',
   description:
     'Every 2026 gaming laptop in one place — RTX 5050 to RTX 5090, with specs, configurations, reliability notes and pricing. Compiled from manufacturer specs and independent reviews.',
   path: '/gaming-laptops',
@@ -29,8 +30,33 @@ export default function GamingLaptopsIndex() {
   const specCats = listSpecCategories();
   const collections = listCollections();
 
+  // The section as a collection of product pages, and its place in the site.
+  const collectionJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: t('boss.laptopsTitle'),
+    url: absoluteUrl('/gaming-laptops'),
+    isPartOf: { '@id': WEBSITE_ID },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: families.length,
+      itemListElement: families.map((item, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: item.name,
+        url: absoluteUrl(`/gaming-laptops/${item.slug}`),
+      })),
+    },
+  };
+  const breadcrumb = breadcrumbJsonLd([
+    { name: t('breadcrumb.home'), path: '/' },
+    { name: t('boss.laptopsTitle'), path: '/gaming-laptops' },
+  ]);
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
       <Header />
       <main className="min-h-screen bg-gray-950 text-gray-100">
         <div className="mx-auto max-w-6xl px-4 pb-12 pt-24">

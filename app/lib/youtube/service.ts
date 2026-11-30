@@ -76,12 +76,6 @@ export class YouTubeService {
   }
 
   private async fetchWithCache<T>(url: string, cacheKey: string): Promise<T> {
-    // Add debug logging
-    console.log('Config values:', {
-      apiKey: YOUTUBE_CONFIG.apiKey,
-      channelId: YOUTUBE_CONFIG.channelId
-    });
-    
     const cached = this.cache.get(cacheKey);
     if (
       cached &&
@@ -91,7 +85,6 @@ export class YouTubeService {
     }
 
     try {
-      console.log('Fetching URL:', url); // Log the complete URL
       const response = await fetch(url);
       if (!response.ok) {
         const errorData = await response.json();

@@ -5,7 +5,8 @@ import Link from 'next/link';
 import Header from '@/app/components/Header';
 import { t } from '../lib/i18n';
 import Footer from '@/app/components/Footer';
-import { buildPageMetadata } from '@/app/lib/seo';
+import { buildPageMetadata, absoluteUrl, WEBSITE_ID } from '@/app/lib/seo';
+import { breadcrumbJsonLd } from '@/app/lib/jsonld';
 import HandheldCard from '@/app/components/handhelds/HandheldCard';
 import { getAllHandhelds, allBrands } from '@/app/lib/handhelds/queries';
 import { listSpecCategories, listCollections, categoryChipLabel } from '@/app/lib/handhelds/categories';
@@ -13,7 +14,7 @@ import { listSpecCategories, listCollections, categoryChipLabel } from '@/app/li
 export const revalidate = 3600;
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Handheld Gaming PCs 2026: Specs, Prices & Reviews | FinalBoss.io',
+  title: 'Handheld Gaming PCs 2026: Specs, Prices & Reviews',
   description:
     'Every 2026 handheld gaming PC in one place — Steam Deck, ROG Ally, Legion Go, MSI Claw and more, with specs, controls, battery, reliability and pricing. SteamOS and Windows.',
   path: '/handhelds',
@@ -27,8 +28,33 @@ export default function HandheldsIndex() {
   const specCats = listSpecCategories();
   const collections = listCollections();
 
+  // The section as a collection of product pages, and its place in the site.
+  const collectionJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: t('boss.handheldsTitle'),
+    url: absoluteUrl('/handhelds'),
+    isPartOf: { '@id': WEBSITE_ID },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: devices.length,
+      itemListElement: devices.map((item, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: item.name,
+        url: absoluteUrl(`/handhelds/${item.slug}`),
+      })),
+    },
+  };
+  const breadcrumb = breadcrumbJsonLd([
+    { name: t('breadcrumb.home'), path: '/' },
+    { name: t('boss.handheldsTitle'), path: '/handhelds' },
+  ]);
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
       <Header />
       <main className="min-h-screen bg-gray-950 text-gray-100">
         <div className="mx-auto max-w-6xl px-4 pb-12 pt-24">

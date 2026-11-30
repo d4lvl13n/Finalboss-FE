@@ -1,10 +1,12 @@
 import SectionPage from '../../components/Section/SectionPage';
+import SectionStructuredData from '../../components/Section/SectionStructuredData';
 import type { SectionPost } from '../../lib/sectionQuery';
 import client from '../../lib/apolloClient';
 import { GET_SUBCATEGORY_ARTICLES } from '../../lib/queries/getSubcategoryArticles';
 import { buildPageMetadata } from '../../lib/seo';
-import siteConfig from '../../lib/siteConfig';
 import { t } from '../../lib/i18n';
+import { decodeEntities } from '../../lib/categoryHref';
+import { gameNameFromCategory, sectionInfo } from '../../lib/sections';
 import { cache } from 'react';
 import { permanentRedirect } from 'next/navigation';
 
@@ -23,19 +25,19 @@ const getCategory = cache(async (slug: string) => {
   // Resolve the category before streaming metadata. Old /guides/article-slug
   // addresses still receive an HTTP redirect to their canonical article URL.
   if (!category || category.parent?.node?.slug !== 'gaming-guide') permanentRedirect(`/${slug}`);
-  return { title: category.name.replace(/\s+guide$/i, ''), posts: data.posts };
+  return { title: gameNameFromCategory(decodeEntities(category.name)), posts: data.posts };
 });
 
 export async function generateMetadata({ params }: GuideCategoryProps) {
-  const { title: titleFragment } = await getCategory(params.slug);
+  const { title: game } = await getCategory(params.slug);
+  // Not marked as translated: the set of games differs between the two sites,
+  // so /guides/<game> has no counterpart to point at.
   return buildPageMetadata({
-    title: `${titleFragment} Guides`,
-    description: `Explore walkthroughs, tips, and strategies for ${titleFragment}.`,
+    title: t('seoSections.guideGameTitle', { game }),
+    description: t('seoSections.guideGameDescription', { game }),
     path: `/guides/${params.slug}`,
-    robots: {
-      index: true,
-      follow: true,
-    },
+    // No robots override: the site default is already "index, follow" and also
+    // carries max-image-preview:large, which an override would drop.
   });
 }
 
@@ -43,52 +45,38 @@ export const revalidate = 3600;
 export const dynamic = 'force-static';
 
 export default async function GuideCategoryPage({ params }: GuideCategoryProps) {
-  const baseUrl = siteConfig.url;
-  const { title: titleFragment, posts } = await getCategory(params.slug);
+  const section = sectionInfo('guides');
+  const { title: game, posts } = await getCategory(params.slug);
   const initialArticles: SectionPost[] = posts.nodes;
-
-  const collectionStructuredData = {
-    '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
-    name: `${titleFragment} Guides`,
-    description: `Explore walkthroughs, tips, and strategies for ${titleFragment}.`,
-    url: `${baseUrl}/guides/${params.slug}`,
-    mainEntity: {
-      '@type': 'ItemList',
-      itemListElement: initialArticles.map((article, index) => ({
-        '@type': 'ListItem',
-        position: index + 1,
-        url: `${baseUrl}/${article.slug}`,
-        name: article.title,
-      })),
-    },
-  };
-
-  const breadcrumbStructuredData = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: `${baseUrl}/` },
-      { '@type': 'ListItem', position: 2, name: 'Guides', item: `${baseUrl}/guides` },
-      { '@type': 'ListItem', position: 3, name: `${titleFragment} Guides`, item: `${baseUrl}/guides/${params.slug}` },
-    ],
-  };
+  const path = `${section.path}/${params.slug}`;
+  const hasNextPage = Boolean(posts.pageInfo?.hasNextPage);
+  const pageTitle = t('seoSections.guideGameTitle', { game });
 
   return (
     <SectionPage
-      title={`${t('nav.guides')}: ${titleFragment}`}
+      title={`${t('nav.guides')}: ${game}`}
       description={t('guide.description')}
       data={{
         posts: initialArticles,
-        hasNextPage: Boolean(posts.pageInfo?.hasNextPage),
+        hasNextPage,
         endCursor: posts.pageInfo?.endCursor ?? null,
       }}
       // WordPress accepts the category slug here, so "load more" stays inside this game
       categoryName={params.slug}
-      chips={[{ name: t('guide.allGuides'), href: '/guides' }]}
+      chips={[{ name: t('guide.allGuides'), href: section.path }]}
+      olderHref={hasNextPage ? `${path}/page/2` : undefined}
+      olderLabel={t('boss.older')}
     >
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionStructuredData) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbStructuredData) }} />
+      <SectionStructuredData
+        name={pageTitle}
+        description={t('seoSections.guideGameDescription', { game })}
+        path={path}
+        crumbs={[
+          { name: section.label, path: section.path },
+          { name: pageTitle, path },
+        ]}
+        posts={initialArticles}
+      />
     </SectionPage>
   );
 }

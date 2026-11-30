@@ -4,9 +4,10 @@ import siteConfig from '../lib/siteConfig';
 import { t } from '../lib/i18n';
 
 export const metadata = buildPageMetadata({
-  title: 'Contact Us',
-  description: `Reach the ${siteConfig.name} team for partnerships, press inquiries, or community questions.`,
+  title: t('contact.heading'),
+  description: t('seoPeople.contact.metaDescription', { name: siteConfig.name }),
   path: '/contact',
+  translated: true,
   robots: {
     index: true,
     follow: true,

@@ -24,10 +24,10 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const items = getByBrand(params.brand);
-  if (!items.length) return { title: 'Brand not found | FinalBoss.io' };
+  if (!items.length) return { title: 'Brand not found' };
   const name = items[0].manufacturer;
   return buildPageMetadata({
-    title: `${name} Handhelds (2026): Specs, Prices & Reviews | FinalBoss.io`,
+    title: `${name} Handhelds (2026): Specs, Prices & Reviews`,
     description: `Every ${name} handheld gaming PC for 2026 — specs, controls, battery and pricing for all ${items.length} models.`,
     path: `/handhelds/brands/${params.brand}`,
     image: getHandheldImage(items[0].slug)?.url,

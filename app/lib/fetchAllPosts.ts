@@ -5,6 +5,8 @@ export interface WordPressPost {
   slug: string
   modified?: string
   date?: string
+  /** WordPress category ids (see fetchWpCategories to resolve them to slugs). */
+  categories?: number[]
 }
 
 interface FetchAllPostsResult {
@@ -19,6 +21,13 @@ interface WpRestPost {
   modified_gmt?: string
   date?: string
   date_gmt?: string
+  categories?: number[]
+}
+
+export interface WpCategory {
+  id: number
+  slug: string
+  parent: number
 }
 
 const DEFAULT_BATCH_SIZE = 100 // WP REST hard-caps per_page at 100
@@ -40,7 +49,7 @@ async function fetchPage(
 ): Promise<{ rows: WpRestPost[]; totalPages: number; total: number } | null> {
   const url =
     `${base}/wp-json/wp/v2/posts?status=publish&per_page=${perPage}&page=${page}` +
-    `&orderby=date&order=desc&_fields=id,slug,modified,modified_gmt,date,date_gmt`
+    `&orderby=date&order=desc&_fields=id,slug,modified,modified_gmt,date,date_gmt,categories`
 
   let lastError: unknown = null
   for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
@@ -103,6 +112,7 @@ export async function fetchAllPosts(batchSize = DEFAULT_BATCH_SIZE): Promise<Fet
         slug: row.slug,
         modified: toIso(row.modified_gmt, row.modified),
         date: toIso(row.date_gmt, row.date),
+        categories: Array.isArray(row.categories) ? row.categories : undefined,
       })
     }
   }
@@ -121,4 +131,45 @@ export async function fetchAllPosts(batchSize = DEFAULT_BATCH_SIZE): Promise<Fet
   }
 
   return { posts, total: total || posts.length }
+}
+
+/**
+ * Every WordPress category (id, slug, parent) in one REST call. The site has a
+ * few dozen categories, so a single page of 100 covers them. Returns null when
+ * WordPress is unreachable, so callers can skip category-derived data instead of
+ * guessing.
+ */
+export async function fetchWpCategories(revalidateSeconds = 86400): Promise<WpCategory[] | null> {
+  const url = `${siteConfig.wordpressUrl}/wp-json/wp/v2/categories?per_page=100&_fields=id,slug,parent`
+  try {
+    const res = await fetch(url, { next: { revalidate: revalidateSeconds }, signal: AbortSignal.timeout(10_000) })
+    if (!res.ok) throw new Error(`WP REST HTTP ${res.status}`)
+    const rows = (await res.json()) as WpCategory[]
+    if (!Array.isArray(rows)) throw new Error('WP REST categories: unexpected payload')
+    return rows
+      .filter((row) => typeof row?.id === 'number' && row.slug)
+      .map((row) => ({ id: row.id, slug: row.slug, parent: Number(row.parent) || 0 }))
+  } catch (error) {
+    console.error('fetchWpCategories failed:', error)
+    return null
+  }
+}
+
+/** Ids of the category with this slug plus all of its descendants (WP_Query includes children too). */
+export function categoryTreeIds(categories: WpCategory[], rootSlug: string): Set<number> {
+  const ids = new Set<number>()
+  const root = categories.find((category) => category.slug === rootSlug)
+  if (!root) return ids
+  ids.add(root.id)
+  let grew = true
+  while (grew) {
+    grew = false
+    for (const category of categories) {
+      if (!ids.has(category.id) && ids.has(category.parent)) {
+        ids.add(category.id)
+        grew = true
+      }
+    }
+  }
+  return ids
 }

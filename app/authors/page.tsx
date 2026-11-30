@@ -1,4 +1,3 @@
-import { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import Header from '../components/Header';
@@ -7,23 +6,20 @@ import client from '../lib/apolloClient';
 import { GET_ALL_AUTHORS } from '../lib/queries/getAuthor';
 import siteConfig from '../lib/siteConfig';
 import { t } from '../lib/i18n';
+import { buildPageMetadata, publisherRef, WEBSITE_ID } from '../lib/seo';
+import { breadcrumbJsonLd } from '../lib/jsonld';
 
 const baseUrl = siteConfig.url;
 
-export const metadata: Metadata = {
-  title: 'Our Team & Writers',
-  description: `Meet the passionate gaming journalists and writers behind ${siteConfig.name}. Our team delivers the latest gaming news, in-depth reviews, and expert guides.`,
-  alternates: {
-    canonical: `${baseUrl}/authors`,
-  },
-  openGraph: {
-    title: 'Our Team & Writers',
-    description: `Meet the passionate gaming journalists and writers behind ${siteConfig.name}.`,
-    siteName: siteConfig.siteName,
-    url: `${baseUrl}/authors`,
-    type: 'website',
-  },
-};
+// One hour, like every content route.
+export const revalidate = 3600;
+
+export const metadata = buildPageMetadata({
+  title: t('seoPeople.authors.metaTitle'),
+  description: t('seoPeople.authors.metaDescription', { name: siteConfig.name }),
+  path: '/authors',
+  translated: true,
+});
 
 interface AuthorNode {
   id: string;
@@ -40,59 +36,61 @@ interface AuthorNode {
   };
 }
 
+// Throws when the backend fails, so an empty team page is never cached for an
+// hour: the last good page stays up.
 async function getAuthors(): Promise<AuthorNode[]> {
-  try {
-    const { data } = await client.query({
-      query: GET_ALL_AUTHORS,
-      fetchPolicy: 'no-cache',
-    });
-    console.log('Authors fetched:', data?.users?.nodes?.length || 0);
-    return data?.users?.nodes || [];
-  } catch (error) {
-    console.error('Error fetching authors:', error);
-    return [];
-  }
+  const { data } = await client.query({
+    query: GET_ALL_AUTHORS,
+    fetchPolicy: 'no-cache',
+  });
+  if (!data?.users) throw new Error('Authors query failed');
+  return data.users.nodes || [];
 }
 
 export default async function AuthorsPage() {
   const authors = await getAuthors();
 
-  // Organization Schema
-  const organizationSchema = {
+  // The organization itself (name, logo, founding year) is declared once in the
+  // root layout; this page only refers to it. Each person is described in full
+  // on their own page, under the same `#person` id.
+  const collectionSchema = {
     '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: siteConfig.name,
-    url: baseUrl,
-    logo: `${baseUrl}${siteConfig.logoPath}`,
-    description: siteConfig.description,
-    foundingDate: '2020',
-    sameAs: [
-      siteConfig.socialLinks.twitter,
-      siteConfig.socialLinks.youtube,
-    ],
-    employee: authors.map((author) => ({
-      '@type': 'Person',
-      name: author.name,
-      url: `${baseUrl}/author/${author.slug}`,
-      image: author.avatar?.url,
-      jobTitle: 'Gaming Writer',
-    })),
+    '@type': 'CollectionPage',
+    name: t('seoPeople.authors.metaTitle'),
+    description: t('seoPeople.authors.metaDescription', { name: siteConfig.name }),
+    url: `${baseUrl}/authors`,
+    inLanguage: siteConfig.lang,
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: publisherRef,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: authors.length,
+      itemListElement: authors.map((author, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        item: {
+          '@type': 'Person',
+          '@id': `${baseUrl}/author/${author.slug}#person`,
+          name: author.name,
+          url: `${baseUrl}/author/${author.slug}`,
+          ...(author.avatar?.url ? { image: author.avatar.url } : {}),
+          jobTitle: t('pages.authors.writerRole'),
+          worksFor: publisherRef,
+        },
+      })),
+    },
   };
 
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: `${baseUrl}/` },
-      { '@type': 'ListItem', position: 2, name: 'Authors', item: `${baseUrl}/authors` },
-    ],
-  };
+  const breadcrumbSchema = breadcrumbJsonLd([
+    { name: t('breadcrumb.home'), path: '/' },
+    { name: t('seoPeople.breadcrumbAuthors'), path: '/authors' },
+  ]);
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
       />
       <script
         type="application/ld+json"

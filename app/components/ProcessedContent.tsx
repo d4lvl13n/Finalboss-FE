@@ -1,12 +1,43 @@
 import React from 'react';
 import Image from 'next/image';
 import parse, { HTMLReactParserOptions, Element, domToReact, DOMNode } from 'html-react-parser';
-import { headingId } from '../lib/articleHeadings';
+import { headingId, headingText } from '../lib/articleHeadings';
 import { PLACEHOLDER_BASE64 } from '../utils/placeholder';
 import siteConfig from '../lib/siteConfig';
 import { normalizeWordPressImageSrc } from '../lib/imageUrl';
 import { stripDocumentTagsFromHtml } from '../lib/wpContent';
 import PokemonStatsCard from './Pokemon/PokemonStatsCard';
+
+const IMAGE_SIZES = '(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 800px';
+
+/** Text of the <figcaption> of the <figure> an image sits in, if any. */
+function figureCaption(img: Element): string {
+  let figure: Element['parent'] = img.parent;
+  while (figure && !(figure instanceof Element && figure.name === 'figure')) figure = figure.parent;
+  if (!figure) return '';
+  const find = (nodes: DOMNode[]): Element | undefined => {
+    for (const node of nodes) {
+      if (!(node instanceof Element)) continue;
+      if (node.name === 'figcaption') return node;
+      const nested = find(node.children as DOMNode[]);
+      if (nested) return nested;
+    }
+  };
+  const caption = find(figure.children as DOMNode[]);
+  return caption ? headingText(caption).replace(/\s+/g, ' ').trim() : '';
+}
+
+/** WordPress srcset with every URL pointed at the backend's uploads, like src. */
+function normalizeSrcSet(srcset: string): string {
+  return srcset
+    .trim()
+    .split(/,\s+/)
+    .map((candidate) => {
+      const [url, ...descriptor] = candidate.trim().split(/\s+/);
+      return [normalizeWordPressImageSrc(url) || url, ...descriptor].join(' ');
+    })
+    .join(', ');
+}
 
 /**
  * Renders WordPress article HTML. This is a SERVER component: the article is
@@ -17,8 +48,11 @@ import PokemonStatsCard from './Pokemon/PokemonStatsCard';
 export default function ProcessedContent({
   content,
   bare = false,
+  fallbackAlt = '',
 }: {
   content: string;
+  /** Alt text for an image that has none and no figure caption (the article title). */
+  fallbackAlt?: string;
   /**
    * Render without the wrapper div, so the parsed nodes become direct children
    * of the caller's container. Mediavine's in-content ad insertion needs one
@@ -70,27 +104,46 @@ export default function ProcessedContent({
       }
 
       if (domNode instanceof Element && domNode.name === 'img') {
-        const { src, alt, width, height } = domNode.attribs;
+        const { src, alt, width, height, srcset, sizes } = domNode.attribs;
         if (!src) return undefined;
         // Default aspect ratio if not provided
         const w = parseInt(width) || 800;
         const h = parseInt(height) || 450;
         const processedSrc = normalizeWordPressImageSrc(src);
         if (!processedSrc) return undefined;
+        const altText = alt?.trim() ? alt : figureCaption(domNode) || fallbackAlt;
+        const imageStyle = { width: '100%', height: 'auto', objectFit: 'contain' } as const;
         // Wrapper reserves space so the text never jumps while the image loads
         return (
           <div style={{ width: '100%', maxWidth: w, margin: '1.5rem 0' }} className="article-img-wrapper">
-            <Image
-              src={processedSrc}
-              alt={alt || ''}
-              width={w}
-              height={h}
-              style={{ width: '100%', height: 'auto', objectFit: 'contain' }}
-              placeholder="blur"
-              blurDataURL={PLACEHOLDER_BASE64}
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 800px"
-              unoptimized={process.env.NODE_ENV === 'development'}
-            />
+            {srcset?.trim() ? (
+              // next/image drops srcset when images are unoptimized (see next.config.js), so
+              // an image WordPress gave several sizes is a plain <img> to keep them.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={processedSrc}
+                srcSet={normalizeSrcSet(srcset)}
+                sizes={sizes || IMAGE_SIZES}
+                alt={altText}
+                width={w}
+                height={h}
+                loading="lazy"
+                decoding="async"
+                style={imageStyle}
+              />
+            ) : (
+              <Image
+                src={processedSrc}
+                alt={altText}
+                width={w}
+                height={h}
+                style={imageStyle}
+                placeholder="blur"
+                blurDataURL={PLACEHOLDER_BASE64}
+                sizes={IMAGE_SIZES}
+                unoptimized={process.env.NODE_ENV === 'development'}
+              />
+            )}
           </div>
         );
       }
@@ -148,7 +201,8 @@ export default function ProcessedContent({
         const relatedOptions: HTMLReactParserOptions = {
           replace: (node) => {
             if (node instanceof Element && node.name === 'h3') {
-              return <h2 className="fb-related-title">{domToReact(node.children as unknown as DOMNode[])}</h2>;
+              // Keeps its id: the table of contents lists this heading too.
+              return <h2 id={headingId(node)} className="fb-related-title">{domToReact(node.children as unknown as DOMNode[])}</h2>;
             }
             if (node instanceof Element && node.name === 'ul') {
               return <div className="fb-related-list">{domToReact(node.children as unknown as DOMNode[], relatedOptions)}</div>;

@@ -29,11 +29,11 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const cat = getCategory(params.slug);
-  if (!cat) return { title: 'Not found | FinalBoss.io' };
+  if (!cat) return { title: 'Not found' };
   const families = categoryFamilies(cat);
   const image = families.length ? getLaptopImage(families[0].slug)?.url : undefined;
   return buildPageMetadata({
-    title: `${cat.title} | FinalBoss.io`,
+    title: `${cat.title}`,
     description: cat.description,
     path: `/gaming-laptops/best/${cat.slug}`,
     image,

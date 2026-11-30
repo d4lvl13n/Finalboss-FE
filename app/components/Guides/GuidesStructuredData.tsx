@@ -1,5 +1,7 @@
-import React from 'react';
-import siteConfig from '../../lib/siteConfig';
+import SectionStructuredData from '../Section/SectionStructuredData';
+import { t } from '../../lib/i18n';
+import { gameNameFromCategory, sectionInfo } from '../../lib/sections';
+import { decodeEntities } from '../../lib/categoryHref';
 
 interface Category {
   id: string;
@@ -18,62 +20,22 @@ interface GuidesStructuredDataProps {
   guides: Guide[];
 }
 
+// The guides listing is a collection of guides and of the per-game pages under
+// it. Those game pages are category listings, not articles: they are listed
+// by address and name only, with no Article type.
 export default function GuidesStructuredData({ categories, guides }: GuidesStructuredDataProps) {
-  const baseUrl = siteConfig.url;
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    "itemListElement": [
-      ...categories.map((category, index) => ({
-        "@type": "ListItem",
-        "position": index + 1,
-        "item": {
-          "@type": "Article",
-          "name": category.name,
-          "url": `${baseUrl}/guides/${category.slug}`
-        }
-      })),
-      ...guides.map((guide, index) => ({
-        "@type": "ListItem",
-        "position": categories.length + index + 1,
-        "item": {
-          "@type": "Article",
-          "name": guide.title,
-          "url": `${baseUrl}/${guide.slug}`
-        }
-      }))
-    ]
-  };
-
-  const breadcrumbData = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Home",
-        "item": `${baseUrl}/`
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Guides",
-        "item": `${baseUrl}/guides`
-      }
-    ]
-  };
-
+  const section = sectionInfo('guides');
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbData) }}
-      />
-    </>
+    <SectionStructuredData
+      name={section.title}
+      description={section.description}
+      path={section.path}
+      crumbs={[{ name: section.label, path: section.path }]}
+      links={categories.map((category) => ({
+        name: t('seoSections.guideGameTitle', { game: gameNameFromCategory(decodeEntities(category.name)) }),
+        path: `${section.path}/${category.slug}`,
+      }))}
+      posts={guides}
+    />
   );
 }

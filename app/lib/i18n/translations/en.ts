@@ -388,7 +388,7 @@ export const en = {
     about: {
       heading: 'About Us',
       intro1:
-        ' is your go-to source for gaming news, reviews, and guides. Founded in 2016, we are passionate about providing the most accurate and engaging content for the gaming community.',
+        ' is your go-to source for gaming news, reviews, and guides. Founded in {year}, we are passionate about providing the most accurate and engaging content for the gaming community.',
       intro2:
         'Our mission is to empower gamers with the knowledge they need to make informed decisions, whether it\'s about the latest game releases, tech advancements, or industry trends.',
       teamHeading: 'Our Team',
@@ -398,15 +398,15 @@ export const en = {
     writeForUs: {
       heading: 'Write for Us',
       section1Heading:
-        'Submit Your Tech Guest Post to Our Technology Blog',
+        'Submit a Tech Guest Post to Our Technology Blog',
       section1Content:
-        "Submit a guest post to our technology blog. Want to write for us and share your tech articles? We're accepting content from businesses, new bloggers, technology companies, digital marketing promoters, and more. Write for us and gain exposure on our tech blog.",
-      section2Heading: 'Why Write a Tech Guest Post for Us?',
+        "Want to write for us and share your articles with our readers? We accept guest contributions from new bloggers, gamers, technology companies and brands, as long as the piece is useful to our audience.",
+      section2Heading: 'Why Write for Us?',
       section2Content:
-        "{name} is committed to high-quality and curated content. We're a trusted name in the tech and entertainment industry, having worked to promote major brands like EA and Ubisoft. Our goal is to provide valuable content that our audience loves. When you submit a guest post to our technology blog, you're gaining access to a platform that cares about quality.",
-      section3Heading: 'Topics for Your Tech Guest Post Submission',
+        "{name} is committed to high-quality and curated content. We're a trusted name in the tech and entertainment industry, having worked to promote major brands like EA and Ubisoft. Our goal is to provide valuable content that our audience loves. When you write for us, you contribute to a platform that cares about quality.",
+      section3Heading: 'Topics for Your Guest Post',
       section3Intro:
-        "Want to write for our tech blog? We're happy to accept content that is relevant to the tech industry and relevant to our audience. What can you submit a tech guest post about?",
+        "We're happy to accept content that is relevant to the tech industry and to our audience. What can you write about?",
       topics: [
         'Tech Trends',
         'Tech News',
@@ -430,27 +430,27 @@ export const en = {
         'Web3',
       ],
       section3Outro:
-        "Got other ideas? When you submit your guest post pitch, tell us more about what you want to write about. We're happy to listen to your guest post ideas and work with you when you write for us.",
+        "Got other ideas? When you send your pitch, tell us more about what you want to write about. We're happy to listen to your ideas and work with you.",
       section4Heading:
-        'Submit Your Guest Post: What You Need to Know Before You Write for Us',
+        'What You Need to Know Before You Write for Us',
       section4Intro:
-        "We don't accept all guest post submissions. We're only looking for quality content relevant to our niche. Before you submit your guest post, you should know:",
+        "We don't accept every submission. We're only looking for quality content relevant to our niche. Before you send your pitch, you should know:",
       requirements: [
-        'Tech guest post submissions should be 600 words or more.',
-        'Tech guest posts should be well-written & proofread before submission.',
-        'You should have your ideas for your tech guest post ready before you pitch to us.',
+        'Articles should be 600 words or more.',
+        'Articles should be well written and proofread before submission.',
+        'Have your idea ready before you pitch to us.',
         'We do not want to hear from agencies looking to add us to their marketing list.',
       ],
       section4Outro1:
-        "When you're ready to get in touch about submitting your guest post to our tech blog, contact ",
+        "When you're ready to get in touch about your guest post, contact ",
       section4Outro2: ". Begin your subject line with 'GUEST POST'.",
-      section5Heading: 'More About Submitting a Guest Post to {name}',
+      section5Heading: 'More About Writing for {name}',
       section5Content:
-        '{name} is a small but growing community that provides up-and-coming content creators and brands with an excellent opportunity to get published and showcase their material to a combined social following of over 6000. We have an average monthly readership of 30,000 unique visitors which comes from natural organic traffic thanks to our healthy website and devotion to best practices. All authors who write for our tech blog will be given proper attribution and relevant backlinks.',
+        '{name} is a small but growing community that gives up-and-coming writers and brands the chance to get published and show their work to a combined social following of over 6000. We have an average monthly readership of 30,000 unique visitors. All authors who write for us are credited by name.',
       section6Heading:
-        'What Do the Best Tech Blog Guest Posts Include?',
+        'What Makes a Great Guest Post?',
       section6Content:
-        "There is nothing specific that we require from our tech guest post submissions other than the details about writing for us outlined above. However, we can advise that the best tech guest posts will include detailed breakdowns of technology that are explained jargon-free. We want your tech guest post to be understood by all our readers, not just techy people. We also recommend your tech guest posts include sources to all relevant resources and include stats, statistics, or studies where possible to give your tech guest post more authority. If you also think there are some relevant pages on our website already that we can use to provide internal links to your tech guest post, let us know, and we'll be able to make changes to give the tech piece you write for us more visibility in search engines.",
+        "There is nothing specific that we require beyond the details above. However, we can advise that the best articles include detailed breakdowns of technology that are explained without jargon. We want your piece to be understood by all our readers, not just techy people. We also recommend that you cite your sources and include stats or studies where possible to give your article more authority.",
       submitButton: 'Submit Your Article',
     },
 
@@ -554,6 +554,100 @@ export const en = {
         "We're always looking for passionate writers who live and breathe gaming. If you've got insights to share and stories to tell, we want to hear from you.",
       ctaButton: 'Write for Us',
     },
+  },
+
+  // ─── SEO copy: author pages, /authors, /about, /write-for-us, /search, /contact, game pages ───
+  seoPeople: {
+    breadcrumbAuthors: 'Authors',
+    author: {
+      metaTitle: '{name} - Author',
+      metaDescription:
+        'Read articles by {name} on {site}: gaming news, reviews, guides and more.',
+      notFound: 'Author Not Found',
+      fallbackTitle: 'Author',
+      profileName: '{name} - Author Profile',
+      fallbackBio: 'Gaming writer at {site}',
+      articlesBy: 'Articles by {name}',
+      noArticles: 'No articles found.',
+    },
+    authors: {
+      metaTitle: 'Our Team & Writers',
+      metaDescription:
+        'Meet the passionate gaming journalists and writers behind {name}. Our team delivers the latest gaming news, in-depth reviews, and expert guides.',
+    },
+    about: {
+      metaDescription:
+        'Learn about the {name} team delivering gaming news, reviews, and guides.',
+    },
+    writeForUs: {
+      metaDescription:
+        'Pitch your gaming or technology guest post to the {name} editorial team.',
+    },
+    search: {
+      description:
+        'Search {name} for gaming news, guides, reviews, and technology insights.',
+      resultsDescription:
+        'Discover articles, guides, and reviews related to "{query}" on {name}.',
+    },
+    contact: {
+      metaDescription:
+        'Reach the {name} team for partnerships, press inquiries, or community questions.',
+    },
+    game: {
+      hubTitle: '{name} — Classes, Tier List, Codes & Guides',
+      hubDescription: 'Classes, tier list, codes and guides for {name}.',
+      detailsTitle: '{name} - Game Details',
+      notFound: 'Game Not Found',
+      error: 'Error',
+    },
+  },
+  // ─── SEO: home page and video pages ───
+  seoHome: {
+    youtubeVideo: 'YouTube video',
+    playVideo: 'Play: {title}',
+    homeH1: 'Gaming news, reviews and guides',
+    homeMetaTitle: '{name} - Gaming News, Reviews & Guides',
+    homeMetaDescription:
+      'Discover the latest gaming news, reviews, guides, and technology insights. Stay ahead in the gaming world.',
+    videosMetaTitle: 'Gaming Videos',
+    videosMetaDescription: 'Watch the latest gaming videos, trailers and breakdowns from {name}.',
+    videoMetaFallback: 'Watch "{title}" on {name}.',
+    videoNotFound: 'Video not found',
+  },
+
+  // ─── Article page (SEO audit) ───
+  seoArticle: {
+    // Fact pills of the game card under an article
+    factMode: 'Mode',
+    factView: 'View',
+    factTheme: 'Theme',
+    factFranchise: 'Franchise',
+  },
+
+  // ─── Section pages: search titles, descriptions, structured data ───
+  seoSections: {
+    articlesTitle: 'All Articles',
+    articlesDescription: 'Explore every article across news, reviews, guides, and technology.',
+    articlesCrumb: 'Articles',
+    gamingTitle: 'Gaming News and Articles',
+    gamingDescription: 'Stay updated with the latest gaming news, releases, esports, and community stories.',
+    reviewsTitle: 'Game Reviews',
+    reviewsDescription: 'Read in-depth game reviews, verdicts, and ratings from the {name} editorial team.',
+    guidesTitle: 'Game Guides & Walkthroughs',
+    guidesDescription: 'Master every quest with {name} guides, walkthroughs, and strategy breakdowns.',
+    technologyTitle: 'Gaming & Tech Articles',
+    technologyDescription: 'Explore the latest in gaming technology, hardware reviews, and industry innovation.',
+    gamesTitle: 'Game Database',
+    gamesDescription:
+      'Search and explore our comprehensive game database with ratings, release dates, and platform information.',
+    guideGameTitle: '{game} Guides',
+    guideGameDescription: 'Explore walkthroughs, tips, and strategies for {game}.',
+    // Archive pages beyond the first ("/reviews/page/2")
+    pageTitle: '{section} – Page {page}',
+    pageHeading: '{section}, page {page}',
+    pageDescription: '{section}, page {page} of {pages}. Browse older articles from {name}.',
+    pageCrumb: 'Page {page}',
+    pagerLabel: 'Pagination',
   },
 } as const;
 

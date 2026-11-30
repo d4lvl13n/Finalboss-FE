@@ -10,9 +10,11 @@ import InlineRelatedLinks from './InlineRelatedLinks';
 import { SHOW_MANUAL_ADS } from '../../lib/adsConfig';
 import { contextualizeKinguinLinks } from '../../lib/kinguin';
 import { normalizeWordPressImageSrc } from '../../lib/imageUrl';
-import { articleHeadings } from '../../lib/articleHeadings';
+import { articleHeadings, withUniqueHeadingIds } from '../../lib/articleHeadings';
+import { categoryHref } from '../../lib/categoryHref';
 import type { ArticleExtras } from '../../lib/articleExtras';
-import ReviewSummary, { ReviewConfig } from '../Review/ReviewSummary';
+import ReviewSummary from '../Review/ReviewSummary';
+import { extractReviewConfig } from './reviewConfig';
 import Breadcrumbs from '../Breadcrumbs';
 import TableOfContents from './TableOfContents';
 import ArticleBodyWithAds from './ArticleBodyWithAds';
@@ -67,7 +69,7 @@ interface ArticleData {
       thumb?: string | null;
       large?: string | null;
       big?: string | null;
-      mediaDetails?: { width?: number | null } | null;
+      mediaDetails?: { width?: number | null; height?: number | null } | null;
     };
   };
   categories?: {
@@ -75,6 +77,7 @@ interface ArticleData {
       id: string;
       name: string;
       slug?: string;
+      parent?: { node?: { slug?: string } | null } | null;
     }[];
   };
   gameTags?: {
@@ -90,190 +93,6 @@ interface ArticleData {
 interface ArticleContentProps {
   article: ArticleData;
   extras: ArticleExtras;
-}
-
-// 1x1 transparent GIF. Phones get this instead of the cover image: below 640px
-// the cover is not shown, so it must not be downloaded either.
-const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
-
-// Extract optional embedded review config from HTML comments
-function extractReviewConfig(html: string): { config?: ReviewConfig; cleaned: string } {
-  if (!html) return { cleaned: html };
-  // 1) JSON-in-comment method
-  const jsonRegex = /<!--\s*(?:fb-)?review\s*:?\s*(\{[\s\S]*?\})\s*-->/i;
-  const jsonMatch = html.match(jsonRegex);
-  if (jsonMatch) {
-    try {
-      const parsed = JSON.parse(jsonMatch[1]) as ReviewConfig;
-      const cleaned = html.replace(jsonMatch[0], '');
-      return { config: parsed, cleaned };
-    } catch {
-      // fall through
-    }
-  }
-
-  // 2) fb-review HTML block method
-  const blockRegex = /<div[^>]*class=["'][^"']*fb-review[^"']*["'][^>]*>([\s\S]*?)<\/div>/i;
-  const blockMatch = html.match(blockRegex);
-  if (blockMatch) {
-    const wholeDiv = blockMatch[0];
-    const inner = blockMatch[1];
-    const openTagMatch = wholeDiv.match(/<div[^>]*>/i);
-    const openTag = openTagMatch ? openTagMatch[0] : '';
-    const getAttr = (name: string) => {
-      const m = openTag.match(new RegExp(`data-${name}=["']([^"']*)["']`, 'i'));
-      return m ? m[1] : undefined;
-    };
-    const scoreStr = getAttr('score');
-    const score = scoreStr != null ? Number(scoreStr) : undefined;
-    const backgroundImage = getAttr('bg') || getAttr('background') || getAttr('backgroundImage');
-    const verdictTitle = getAttr('verdict');
-
-    const extractList = (className: string): string[] => {
-      const ulMatch = inner.match(new RegExp(`<ul[^>]*class=["'][^"']*${className}[^"']*["'][^>]*>([\\s\\S]*?)<\\/ul>`, 'i'));
-      if (!ulMatch) return [];
-      const items = Array.from(ulMatch[1].matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi));
-      return items.map((m) => m[1].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
-    };
-
-    const pros = extractList('fb-pros');
-    const cons = extractList('fb-cons');
-
-    // ratings as <ul class="fb-ratings"><li data-label="Gameplay" data-score="8.5"></li>...</ul>
-    const ratings: ReviewConfig['ratings'] = [];
-    const ratingsUl = inner.match(/<ul[^>]*class=["'][^"']*fb-ratings[^"']*["'][^>]*>([\s\S]*?)<\/ul>/i);
-    if (ratingsUl) {
-      const liMatches = Array.from(ratingsUl[1].matchAll(/<li([^>]*)>([\s\S]*?)<\/li>/gi));
-      for (const m of liMatches) {
-        const attrs = m[1] || '';
-        const labelMatch = attrs.match(/data-label=["']([^"']*)["']/i);
-        const scoreMatch = attrs.match(/data-score=["']([^"']*)["']/i);
-        const label = labelMatch ? labelMatch[1] : m[2].replace(/<[^>]*>/g, ' ').trim().split(':')[0];
-        const s = scoreMatch ? Number(scoreMatch[1]) : Number((m[2].match(/([0-9]+(?:\.[0-9]+)?)/) || [])[1]);
-        if (label && !Number.isNaN(s)) ratings.push({ label, score: s });
-      }
-    }
-
-    // conclusion paragraph: <p class="fb-conclusion">...</p>
-    const conclMatch = inner.match(/<p[^>]*class=["'][^"']*fb-conclusion[^"']*["'][^>]*>([\s\S]*?)<\/p>/i);
-    const conclusion = conclMatch ? conclMatch[1].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : undefined;
-
-    const config: ReviewConfig = {
-      score,
-      backgroundImage,
-      verdictTitle,
-      pros,
-      cons,
-      ratings,
-      ...(conclusion ? { conclusion } : {}),
-    };
-    const cleaned = html.replace(wholeDiv, '');
-    return { config, cleaned };
-  }
-
-  // 3) Auto-extract from content patterns: Verdict heading + Score + TL;DR
-  const scoreRegex = /(?:Score|Provisional\s+score)\s*:?\s*(\d+(?:[.,]\d+)?)\s*\/\s*10/i;
-  const scoreMatchGlobal = html.match(scoreRegex);
-
-  // Find h2 heading containing "verdict"
-  const h2Regex = /<h2[^>]*>([\s\S]*?)<\/h2>/gi;
-  let verdictMatch: RegExpExecArray | null = null;
-  let h2Match: RegExpExecArray | null;
-  while ((h2Match = h2Regex.exec(html)) !== null) {
-    const headingText = h2Match[1].replace(/<[^>]*>/g, '').trim();
-    if (/verdict/i.test(headingText)) {
-      verdictMatch = h2Match;
-      break;
-    }
-  }
-
-  if (verdictMatch || scoreMatchGlobal) {
-    let verdictTitle: string | undefined;
-    let conclusion: string | undefined;
-    let score: number | undefined;
-    const pros: string[] = [];
-    const cons: string[] = [];
-    let cleanedHtml = html;
-
-    if (scoreMatchGlobal) {
-      score = parseFloat(scoreMatchGlobal[1].replace(',', '.'));
-    }
-
-    if (verdictMatch) {
-      const verdictIdx = verdictMatch.index;
-
-      // Extract verdict title (strip "Verdict:" prefix and score suffix)
-      const rawHeadingText = verdictMatch[1].replace(/<[^>]*>/g, '').trim();
-      // Fallback: extract score from heading if not found in body (e.g. "Verdict: ... – 8/10")
-      if (score === undefined) {
-        const headingScoreMatch = rawHeadingText.match(/(\d+(?:[.,]\d+)?)\s*\/\s*10/);
-        if (headingScoreMatch) score = parseFloat(headingScoreMatch[1].replace(',', '.'));
-      }
-      let rawTitle = rawHeadingText;
-      rawTitle = rawTitle.replace(/^(?:FinalBoss\s+)?Verdict\s*(?:\([^)]*\))?\s*[:–—-]\s*/i, '').trim();
-      rawTitle = rawTitle.replace(/\s*[-–—]\s*\d+(?:[.,]\d+)?\s*\/\s*10\s*$/, '').trim();
-      if (rawTitle) verdictTitle = rawTitle;
-
-      const afterVerdict = html.slice(verdictIdx + verdictMatch[0].length);
-
-      // Find TL;DR heading
-      const tldrRegex = /<h2[^>]*>[\s\S]*?TL;?\s*DR[\s\S]*?<\/h2>/i;
-      const tldrMatch = afterVerdict.match(tldrRegex);
-
-      // Conclusion = paragraphs between verdict heading and TL;DR (or end)
-      const conclusionHtml = tldrMatch
-        ? afterVerdict.slice(0, afterVerdict.indexOf(tldrMatch[0]))
-        : afterVerdict;
-
-      const paragraphs: string[] = [];
-      const pMatches = Array.from(conclusionHtml.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi));
-      for (const m of pMatches) {
-        const text = m[1].replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
-        if (scoreRegex.test(text)) continue; // skip score paragraph
-        if (text) paragraphs.push(text);
-      }
-      conclusion = paragraphs.join('\n\n');
-
-      // Extract pros/cons from TL;DR bullets
-      if (tldrMatch) {
-        const tldrIdx = afterVerdict.indexOf(tldrMatch[0]);
-        const afterTldr = afterVerdict.slice(tldrIdx + tldrMatch[0].length);
-        const ulMatch = afterTldr.match(/<ul[^>]*>([\s\S]*?)<\/ul>/i);
-        if (ulMatch) {
-          const items = Array.from(ulMatch[1].matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi));
-          for (const item of items) {
-            const text = item[1].replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
-            if (/^[+✓✔]/.test(text) || /^Pros?\s*:/i.test(text)) {
-              pros.push(text.replace(/^(?:[+✓✔]\s*|Pros?\s*:\s*)/i, ''));
-            } else if (/^[-–—✗✘]/.test(text) || /^Cons?\s*:/i.test(text)) {
-              cons.push(text.replace(/^(?:[-–—✗✘]\s*|Cons?\s*:\s*)/i, ''));
-            }
-          }
-        }
-      }
-
-      // Strip everything from verdict heading onwards
-      cleanedHtml = html.slice(0, verdictIdx);
-    } else {
-      // Only score found, no verdict heading — remove the score paragraph
-      cleanedHtml = html.replace(
-        /<p\b[^>]*>(?:(?!<\/p>)[\s\S])*(?:Score|Provisional\s+score)\s*:?\s*\d+(?:[.,]\d+)?\s*\/\s*10(?:(?!<\/p>)[\s\S])*<\/p>/gi,
-        ''
-      );
-    }
-
-    const config: ReviewConfig = {
-      score,
-      verdictTitle,
-      conclusion: conclusion || undefined,
-      ...(pros.length > 0 ? { pros } : {}),
-      ...(cons.length > 0 ? { cons } : {}),
-    };
-
-    return { config, cleaned: cleanedHtml };
-  }
-
-  return { cleaned: html };
 }
 
 function plainText(html: string | undefined): string {
@@ -297,6 +116,8 @@ export default function ArticleContent({ article, extras }: ArticleContentProps)
   // 1920px original. WordPress returns the original URL for a size it never
   // generated (small source image), so duplicates are dropped.
   const cover = article.featuredImage?.node;
+  // The 768px rendition is the default src; srcSet lets larger screens pick up more.
+  const coverSrc = normalizeWordPressImageSrc(cover?.thumb || cover?.large || cover?.sourceUrl);
   const coverSrcSet = cover
     ? [
         [cover.thumb, 768],
@@ -312,10 +133,13 @@ export default function ArticleContent({ article, extras }: ArticleContentProps)
 
   // Detect review category
   const isReview = Boolean(
-    article.categories?.nodes?.some((c) => c?.name?.toLowerCase() === 'reviews' || c?.slug === 'reviews'),
+    article.categories?.nodes?.some((c) => c?.slug === 'reviews'),
   );
 
-  const { config: reviewConfig, cleaned: contentCleaned } = extractReviewConfig(article.content);
+  const { config: reviewConfig, cleaned } = extractReviewConfig(article.content);
+  // Unique heading ids, set once on the whole article before the table of
+  // contents, the health bar and the body sections read them.
+  const contentCleaned = withUniqueHeadingIds(cleaned);
 
   // Make the in-article Kinguin link game-specific: a guide about <game> should
   // send readers to keys for THAT game (geo-agnostic, relevant to a global PC
@@ -339,26 +163,12 @@ export default function ArticleContent({ article, extras }: ArticleContentProps)
       {/* Meta Pixel content-interest signal (article title + primary category) */}
       <TrackViewContent name={article.title} category={primaryCategory?.name} />
 
-      <header className={`fb-lead${featuredImageSrc ? ' fb-lead-art' : ''}`}>
-        {featuredImageSrc && (
-          <picture className="fb-lead-bg">
-            <source media="(min-width: 640px)" srcSet={coverSrcSet || featuredImageSrc} sizes="100vw" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={BLANK_PIXEL} alt={article.title} fetchPriority="high" decoding="async" />
-          </picture>
-        )}
+      <header className={`fb-lead${coverSrc ? ' fb-lead-art' : ''}`}>
         <div className="fb-wrap fb-lead-in">
           <Breadcrumbs
             items={[
-              ...(primaryCategory
-                ? [
-                    {
-                      label: primaryCategory.name,
-                      href: `/${primaryCategory.slug || (primaryCategory.name.toLowerCase() === 'tech' ? 'technology' : primaryCategory.name.toLowerCase())}`,
-                    },
-                  ]
-                : []),
-              { label: article.title },
+              categoryHref(article.categories?.nodes),
+              { label: article.title, href: currentSlug ? `/${currentSlug}` : undefined, current: true },
             ]}
           />
           <h1>{article.title}</h1>
@@ -379,6 +189,26 @@ export default function ArticleContent({ article, extras }: ArticleContentProps)
             </time>
           </div>
         </div>
+        {/* One cover for every screen. CSS puts it under the title slab on phones and
+            behind the title from 640px (see boss.css). It comes after the title in the
+            markup so the H1 stays the first thing a phone paints. */}
+        {coverSrc && (
+          <div className="fb-lead-bg">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={coverSrc}
+              srcSet={coverSrcSet || undefined}
+              // Phones get the 768px rendition (plenty for a ~390px-wide block
+              // on a 2-3x screen) instead of 1536px at high priority.
+              sizes="(max-width: 639px) 50vw, 100vw"
+              width={cover?.mediaDetails?.width || undefined}
+              height={cover?.mediaDetails?.height || undefined}
+              alt={article.title}
+              fetchPriority="high"
+              decoding="async"
+            />
+          </div>
+        )}
       </header>
 
       {/* Reading progress as a boss health bar. Pure CSS (scroll-driven

@@ -36,6 +36,17 @@ const POST_FIELDS = `
       avatar {
         url
       }
+      # Profile links for the author's structured data (sameAs); empty until filled in WordPress
+      seo {
+        social {
+          twitter
+          linkedIn
+          facebook
+          instagram
+          youTube
+          wikipedia
+        }
+      }
     }
   }
   categories {
@@ -44,6 +55,12 @@ const POST_FIELDS = `
       databaseId
       name
       slug
+      # A guide sub-category links to its own /guides/<slug> page (see lib/categoryHref.ts)
+      parent {
+        node {
+          slug
+        }
+      }
     }
   }
   seo {

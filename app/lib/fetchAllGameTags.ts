@@ -1,12 +1,36 @@
-import { ApolloQueryResult } from '@apollo/client';
+import { ApolloQueryResult, gql } from '@apollo/client';
 import client from './apolloClient';
-import { GET_ALL_GAME_TAGS } from './queries/gameQueries';
+
+// Same shape and cost as GET_ALL_GAME_TAGS (one post per tag), but explicitly the
+// NEWEST post and with its UTC date, so the sitemap can give each game hub a real
+// lastmod. dateGmt is WordPress UTC time without a trailing "Z".
+const GET_ALL_GAME_TAGS_WITH_DATES = gql`
+  query GetAllGameTagsWithDates($first: Int!, $after: String) {
+    gameTags(first: $first, after: $after) {
+      nodes {
+        slug
+        posts(first: 1, where: { orderby: { field: DATE, order: DESC } }) {
+          nodes {
+            id
+            dateGmt
+          }
+        }
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+    }
+  }
+`;
 
 export interface GameTagNode {
   slug: string;
   hasPosts?: boolean;
+  /** ISO 8601 UTC date of the newest published post carrying this game tag. */
+  lastModified?: string;
   posts?: {
-    nodes?: { id: string }[];
+    nodes?: { id: string; dateGmt?: string | null }[];
   };
 }
 
@@ -36,7 +60,7 @@ export async function fetchAllGameTags(
 
     try {
       const response: ApolloQueryResult<GameTagsQueryResult> = await client.query({
-        query: GET_ALL_GAME_TAGS,
+        query: GET_ALL_GAME_TAGS_WITH_DATES,
         variables: { first: batchSize, after },
         fetchPolicy: 'no-cache',
       });
@@ -48,10 +72,14 @@ export async function fetchAllGameTags(
 
     const nodes = data?.gameTags?.nodes ?? [];
     tags.push(
-      ...nodes.map((node) => ({
-        slug: node.slug,
-        hasPosts: Boolean(node.posts?.nodes?.length),
-      }))
+      ...nodes.map((node) => {
+        const newestGmt = node.posts?.nodes?.[0]?.dateGmt;
+        return {
+          slug: node.slug,
+          hasPosts: Boolean(node.posts?.nodes?.length),
+          ...(newestGmt ? { lastModified: `${newestGmt}Z` } : {}),
+        };
+      })
     );
 
     hasNextPage = Boolean(data?.gameTags?.pageInfo?.hasNextPage);

@@ -55,7 +55,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const family = getFamily(params.slug);
-  if (!family) return { title: 'Laptop not found | FinalBoss.io' };
+  if (!family) return { title: 'Laptop not found' };
 
   const price = startingPrice(family);
   const priceBit = price != null ? ` Priced from ${formatPrice(price)}.` : '';
@@ -64,7 +64,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   ).slice(0, 200);
 
   return buildPageMetadata({
-    title: `${family.name}: Specs, Price & Review | FinalBoss.io`,
+    title: `${family.name}: Specs, Price & Review`,
     description,
     path: `/gaming-laptops/${family.slug}`,
     image: getLaptopImage(family.slug)?.url,

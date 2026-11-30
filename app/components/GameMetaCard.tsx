@@ -85,22 +85,22 @@ function extractFactPills(data: Record<string, unknown> | null) {
 
   const modes = extractNames(data.game_modes).slice(0, 2);
   if (modes.length) {
-    facts.push(`Mode: ${modes.join(', ')}`);
+    facts.push(`${t('seoArticle.factMode')}: ${modes.join(', ')}`);
   }
 
   const perspectives = extractNames(data.player_perspectives).slice(0, 2);
   if (perspectives.length) {
-    facts.push(`View: ${perspectives.join(', ')}`);
+    facts.push(`${t('seoArticle.factView')}: ${perspectives.join(', ')}`);
   }
 
   const themes = extractNames(data.themes).slice(0, 2);
   if (themes.length) {
-    facts.push(`Theme: ${themes.join(', ')}`);
+    facts.push(`${t('seoArticle.factTheme')}: ${themes.join(', ')}`);
   }
 
   const franchises = extractNames(data.franchises).slice(0, 1);
   if (franchises.length) {
-    facts.push(`Franchise: ${franchises.join(', ')}`);
+    facts.push(`${t('seoArticle.factFranchise')}: ${franchises.join(', ')}`);
   }
 
   return facts;

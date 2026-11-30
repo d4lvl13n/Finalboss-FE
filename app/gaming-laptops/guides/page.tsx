@@ -11,7 +11,7 @@ import { getAllGuides } from '@/app/lib/laptops/guides';
 export const revalidate = 3600;
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Gaming Laptop Buying Guides (2026) | FinalBoss.io',
+  title: 'Gaming Laptop Buying Guides (2026)',
   description:
     'Hand-picked gaming-laptop rankings for every budget and use case — best under $1,000/$1,500/$2,000, for college, AAA gaming, programming, streaming and content creation.',
   path: '/gaming-laptops/guides',

@@ -11,7 +11,7 @@ export interface GameArticle {
   slug: string;
   excerpt?: string;
   date?: string;
-  featuredImage?: { node: { sourceUrl: string } };
+  featuredImage?: { node: { sourceUrl: string; thumb?: string | null } };
   categories?: { nodes?: { name: string; slug?: string }[] };
   tags?: { nodes?: { slug: string }[] };
   author?: { node?: { name?: string; avatar?: { url?: string } } };
@@ -33,6 +33,11 @@ export default function GameArticles({ slug, title, initial }: {
   });
 
   if (!posts.length) return null;
+  // Cards are small: show the 768px rendition WordPress already made instead of the 1920px+ original.
+  const cards = posts.map((post) => {
+    const thumb = post.featuredImage?.node.thumb;
+    return thumb ? { ...post, featuredImage: { node: { sourceUrl: thumb } } } : post;
+  });
   return (
     <section className="bg-gray-900/80 text-white py-10" aria-label={title}>
       <div className="container mx-auto px-4">
@@ -41,7 +46,7 @@ export default function GameArticles({ slug, title, initial }: {
           <div className="flex-grow h-0.5 md:h-1 bg-gradient-to-r from-yellow-400 to-transparent" />
         </div>
         <div data-game-articles>
-          <ResponsiveArticleGrid articles={posts} showFeatured={false} featuredCount={0} />
+          <ResponsiveArticleGrid articles={cards} showFeatured={false} featuredCount={0} />
         </div>
         {error && <p role="alert" className="mt-6 text-center text-red-300">{error}</p>}
         {hasNextPage && (

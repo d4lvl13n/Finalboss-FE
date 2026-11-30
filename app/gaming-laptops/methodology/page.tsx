@@ -7,14 +7,14 @@ import Link from 'next/link';
 
 import Header from '@/app/components/Header';
 import Footer from '@/app/components/Footer';
-import { buildPageMetadata, absoluteUrl } from '@/app/lib/seo';
+import { buildPageMetadata, absoluteUrl, publisherRef } from '@/app/lib/seo';
 import { getAllFamilies } from '@/app/lib/laptops/queries';
 import { DATASET_DATE, formatVerifiedDate } from '@/app/lib/laptops/format';
 
 export const revalidate = 3600;
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'How We Research Gaming Laptops — Methodology | FinalBoss.io',
+  title: 'How We Research Gaming Laptops — Methodology',
   description:
     'How FinalBoss compiles its gaming-laptop database: manufacturer specs cross-referenced with independent reviews and owner reports, conflicts recorded, unknowns left blank, and every page dated.',
   path: '/gaming-laptops/methodology',
@@ -120,11 +120,7 @@ export default function MethodologyPage() {
             '@type': 'AboutPage',
             name: 'How we research gaming laptops',
             url: absoluteUrl('/gaming-laptops/methodology'),
-            publisher: {
-              '@type': 'Organization',
-              name: 'FinalBoss.io',
-              url: absoluteUrl('/'),
-            },
+            publisher: publisherRef,
           }),
         }}
       />

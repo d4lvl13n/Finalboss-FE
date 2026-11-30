@@ -25,10 +25,10 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const families = getFamiliesByBrand(params.brand);
-  if (!families.length) return { title: 'Brand not found | FinalBoss.io' };
+  if (!families.length) return { title: 'Brand not found' };
   const name = families[0].manufacturer;
   return buildPageMetadata({
-    title: `${name} Gaming Laptops (2026): Specs, Prices & Reviews | FinalBoss.io`,
+    title: `${name} Gaming Laptops (2026): Specs, Prices & Reviews`,
     description: `Every ${name} gaming laptop for 2026 — specs, configurations, reliability notes and pricing for all ${families.length} models.`,
     path: `/gaming-laptops/brands/${params.brand}`,
     image: getLaptopImage(families[0].slug)?.url,

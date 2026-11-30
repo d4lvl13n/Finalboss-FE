@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { t } from '../lib/i18n';
+import { REDIRECTED_GAME_SLUGS } from '../lib/redirectedGameSlugs';
 
 interface GameTag {
   name: string;
@@ -22,9 +23,10 @@ interface GamesIndexClientProps {
   pageSize: number;
 }
 
+// Same filter as the server-rendered list: only games with at least one article.
 const GAME_TAGS_QUERY = `
   query GameTagsForIndex($first: Int!, $after: String) {
-    gameTags(first: $first, after: $after) {
+    gameTags(first: $first, after: $after, where: { hideEmpty: true }) {
       nodes {
         name
         slug
@@ -190,7 +192,8 @@ export default function GamesIndexClient({
         const seen = new Set(prev.map((tag) => tag.slug));
         const merged = [...prev];
         newNodes.forEach((node) => {
-          if (!seen.has(node.slug)) {
+          // Slugs that redirect elsewhere are never listed.
+          if (!seen.has(node.slug) && !REDIRECTED_GAME_SLUGS.has(node.slug)) {
             seen.add(node.slug);
             merged.push(node);
           }

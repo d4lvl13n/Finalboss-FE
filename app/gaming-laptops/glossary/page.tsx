@@ -12,7 +12,7 @@ import { GLOSSARY } from '@/app/lib/laptops/glossary';
 export const revalidate = 3600;
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Gaming Laptop Glossary: MUX, DLSS 4, TGP, OLED & More | FinalBoss.io',
+  title: 'Gaming Laptop Glossary: MUX, DLSS 4, TGP, OLED & More',
   description:
     'Plain-English explanations of the gaming-laptop terms that actually affect your purchase — MUX switch, DLSS 4, GPU TGP, OLED vs Mini LED, vapor chambers and more.',
   path: '/gaming-laptops/glossary',

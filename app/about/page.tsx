@@ -3,15 +3,36 @@
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import Image from 'next/image';
-import { buildPageMetadata } from '../lib/seo';
+import { buildPageMetadata, publisherRef, FOUNDING_YEAR, WEBSITE_ID } from '../lib/seo';
+import { breadcrumbJsonLd } from '../lib/jsonld';
 import siteConfig from '../lib/siteConfig';
 import { t } from '../lib/i18n';
 
 export const metadata = buildPageMetadata({
-  title: 'About Us',
-  description: `Learn about the ${siteConfig.name} team delivering gaming news, reviews, and guides.`,
+  title: t('pages.about.heading'),
+  description: t('seoPeople.about.metaDescription', { name: siteConfig.name }),
   path: '/about',
+  translated: true,
 });
+
+// The organization (name, logo, founding year) is declared once in the root
+// layout. This page describes itself and points at it.
+const aboutPageSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: t('pages.about.heading'),
+  description: t('seoPeople.about.metaDescription', { name: siteConfig.name }),
+  url: `${siteConfig.url}/about`,
+  inLanguage: siteConfig.lang,
+  isPartOf: { '@id': WEBSITE_ID },
+  about: publisherRef,
+  publisher: publisherRef,
+};
+
+const breadcrumbSchema = breadcrumbJsonLd([
+  { name: t('breadcrumb.home'), path: '/' },
+  { name: t('pages.about.heading'), path: '/about' },
+]);
 
 const isFinalboss = siteConfig.url.includes('finalboss.io');
 
@@ -68,7 +89,7 @@ const teamMembers = [
     name: 'James Speyer',
     role: 'Writer',
     image: 'https://secure.gravatar.com/avatar/8f167965aaed1cc68bf4081e54e02deffe6d442a43f3f0eba8a01330886fa3cd?s=256&d=retro&r=g',
-    bio: "James is THG's technophobic TV nut, movie addict and theorist crackpot. He'll be bringing you features, insights and incoherent ramblings on all your favourite and least favourite shows and movies."
+    bio: "James is our technophobic TV nut, movie addict and theorist crackpot. He'll be bringing you features, insights and incoherent ramblings on all your favourite and least favourite shows and movies."
   },
   {
     name: 'Joseph Rowe',
@@ -83,10 +104,10 @@ const teamMembers = [
     bio: 'Jon Holmes is a writer based in the UK. Alongside his work writing for film, he is a multi-accoladed filmmaker in his own right, and also performs.'
   },
   {
-    name: 'Lan Di',
-    role: 'Writer',
+    name: 'Lan Di (aka L. Damien)',
+    role: 'Founder & Editor',
     image: 'https://secure.gravatar.com/avatar/02222cce294ebc186fe8b180e92053b62884cda0ace23c04193c522636d32786?s=256&d=retro&r=g',
-    bio: 'Lan Di is a known figure among the four leading rank members of the Chi You Men. With his cold, calculating demeanor and piercing gaze, he strikes fear into the hearts of those who cross his path.'
+    bio: 'Lan Di is the pen name of L. Damien, who runs FinalBoss and oversees its guides, reviews and videos.'
   },
   {
     name: 'Peter Elsmere',
@@ -135,13 +156,15 @@ const teamMembers = [
 export default function AboutPage() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutPageSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <Header />
       <div className="min-h-screen bg-gray-900 text-white px-4 py-24">
         <div className="container mx-auto">
           <h1 className="text-5xl font-bold mb-12 text-center">{t('pages.about.heading')}</h1>
           
           <div className="text-lg leading-relaxed mb-16">
-            <p className="mb-4">{siteConfig.name}{t('pages.about.intro1')}</p>
+            <p className="mb-4">{siteConfig.name}{t('pages.about.intro1', { year: FOUNDING_YEAR })}</p>
             <p>{t('pages.about.intro2')}</p>
           </div>
           

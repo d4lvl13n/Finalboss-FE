@@ -5,12 +5,20 @@ import Footer from '../components/Footer';
 import { buildPageMetadata } from '../lib/seo';
 import siteConfig from '../lib/siteConfig';
 import { t } from '../lib/i18n';
+import { en } from '../lib/i18n/translations/en';
+import { fr } from '../lib/i18n/translations/fr';
 
 export const metadata = buildPageMetadata({
-  title: 'Write for Us',
-  description: `Pitch your gaming or technology guest post to the ${siteConfig.name} editorial team.`,
+  title: t('pages.writeForUs.heading'),
+  description: t('seoPeople.writeForUs.metaDescription', { name: siteConfig.name }),
   path: '/write-for-us',
+  translated: true,
 });
+
+// t() only returns strings; the two bullet lists are arrays in the translations.
+const lists = (siteConfig.locale === 'fr' ? fr : en).pages.writeForUs;
+const topics: readonly string[] = lists.topics;
+const requirements: readonly string[] = lists.requirements;
 
 export default function WriteForUsPage() {
   return (
@@ -34,26 +42,9 @@ export default function WriteForUsPage() {
             <h2 className="text-4xl font-bold mb-8 text-center">{t('pages.writeForUs.section3Heading')}</h2>
             <p className="mb-4">{t('pages.writeForUs.section3Intro')}</p>
             <ul className="list-disc list-inside mb-4">
-              <li>Tech Trends</li>
-              <li>Tech News</li>
-              <li>Augmented Reality & Virtual Reality</li>
-              <li>Artificial Intelligence</li>
-              <li>Gaming Tech</li>
-              <li>Machine Learning</li>
-              <li>Entertainment Tech</li>
-              <li>Cyber Security</li>
-              <li>Nanotechnology</li>
-              <li>Music Tech</li>
-              <li>Cloud Technology</li>
-              <li>Business Technology</li>
-              <li>Gadgets</li>
-              <li>Smartphones</li>
-              <li>Internet-Ready Devices</li>
-              <li>Computers and PCs</li>
-              <li>iOS Technology</li>
-              <li>Google Technology</li>
-              <li>Blockchain</li>
-              <li>Web3</li>
+              {topics.map((topic) => (
+                <li key={topic}>{topic}</li>
+              ))}
             </ul>
             <p className="mb-4">{t('pages.writeForUs.section3Outro')}</p>
           </div>
@@ -62,10 +53,9 @@ export default function WriteForUsPage() {
             <h2 className="text-4xl font-bold mb-8 text-center">{t('pages.writeForUs.section4Heading')}</h2>
             <p className="mb-4">{t('pages.writeForUs.section4Intro')}</p>
             <ul className="list-disc list-inside mb-4">
-              <li>Tech guest post submissions should be 600 words or more.</li>
-              <li>Tech guest posts should be well-written & proofread before submission.</li>
-              <li>You should have your ideas for your tech guest post ready before you pitch to us.</li>
-              <li>We do not want to hear from agencies looking to add us to their marketing list.</li>
+              {requirements.map((requirement) => (
+                <li key={requirement}>{requirement}</li>
+              ))}
             </ul>
             <p className="mb-4">{t('pages.writeForUs.section4Outro1')}<a href={`mailto:${siteConfig.contactEmail}`} className="text-yellow-400">{siteConfig.contactEmail}</a>{t('pages.writeForUs.section4Outro2')}</p>
           </div>

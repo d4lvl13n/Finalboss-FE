@@ -84,7 +84,7 @@ export default function ArticleBodyWithAds({
         {!hasIntro && contents}
         {sections.map((sectionHtml, i) => (
           <React.Fragment key={i}>
-            <ProcessedContent content={sectionHtml} bare />
+            <ProcessedContent content={sectionHtml} bare fallbackAlt={articleTitle} />
             {i === 0 && hasIntro && contents}
             {i === totalSections - 1 && totalSections >= 4 && (
               <div className="my-8 not-prose">
@@ -114,13 +114,13 @@ export default function ArticleBodyWithAds({
           return (
             <React.Fragment key={i}>
               <div className={proseClass}>
-                <ProcessedContent content={head} />
+                <ProcessedContent content={head} fallbackAlt={articleTitle} />
               </div>
               {hasIntro && contents}
               {adUnit}
               {tail && (
                 <div className={proseClass}>
-                  <ProcessedContent content={tail} />
+                  <ProcessedContent content={tail} fallbackAlt={articleTitle} />
                 </div>
               )}
             </React.Fragment>
@@ -130,7 +130,7 @@ export default function ArticleBodyWithAds({
         return (
           <React.Fragment key={i}>
             <div className={proseClass}>
-              <ProcessedContent content={sectionHtml} />
+              <ProcessedContent content={sectionHtml} fallbackAlt={articleTitle} />
             </div>
 
             {/* Deeper in-article ad — density scales with article length (see midAdIndices) */}

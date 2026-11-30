@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import SearchPageClient from '../components/Search/SearchPageClient';
 import { buildPageMetadata } from '../lib/seo';
 import siteConfig from '../lib/siteConfig';
+import { t } from '../lib/i18n';
 
 type SearchPageProps = {
   searchParams: {
@@ -13,10 +14,10 @@ type SearchPageProps = {
 
 export async function generateMetadata({ searchParams }: SearchPageProps) {
   const query = searchParams.q?.trim();
-  const title = query ? `Search results for "${query}"` : 'Search';
+  const title = query ? t('search.pageTitle', { query }) : t('search.title');
   const description = query
-    ? `Discover articles, guides, and reviews related to "${query}" on ${siteConfig.name}.`
-    : `Search ${siteConfig.name} for gaming news, guides, reviews, and technology insights.`;
+    ? t('seoPeople.search.resultsDescription', { query, name: siteConfig.name })
+    : t('seoPeople.search.description', { name: siteConfig.name });
 
   return buildPageMetadata({
     title,
@@ -33,7 +34,7 @@ export default function SearchResultsPage() {
   return (
     <>
       <Header />
-      <Suspense fallback={<div className="text-center text-gray-400 mt-12">Searching...</div>}>
+      <Suspense fallback={<div className="text-center text-gray-400 mt-12">{t('search.searching')}</div>}>
         <SearchPageClient />
       </Suspense>
       <Footer />

@@ -15,6 +15,7 @@ import BackToTop from './components/BackToTop';
 import GAPageviews from './components/GAPageviews';
 import MetaPixel from './components/MetaPixel';
 import siteConfig, { intlLocale } from './lib/siteConfig';
+import { FOUNDING_YEAR, ORGANIZATION_ID, WEBSITE_ID, publisherRef } from './lib/seo';
 
 // Two families for the whole site, self-hosted by next/font (no request to
 // Google at runtime). Body text is the variable Instrument Sans; display is
@@ -36,11 +37,16 @@ const headingFont = Dela_Gothic_One({
   variable: '--font-heading',
 });
 
+// The site's identity, declared once. Every other page refers to these by @id
+// (publisherRef in lib/seo) rather than re-describing the organization.
 const websiteStructuredData = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
+  '@id': WEBSITE_ID,
   name: siteConfig.name,
   url: siteConfig.url,
+  inLanguage: siteConfig.lang,
+  publisher: publisherRef,
   potentialAction: {
     '@type': 'SearchAction',
     target: `${siteConfig.url}/search?q={search_term_string}`,
@@ -50,10 +56,18 @@ const websiteStructuredData = {
 
 const organizationStructuredData = {
   '@context': 'https://schema.org',
-  '@type': 'Organization',
+  '@type': 'NewsMediaOrganization',
+  '@id': ORGANIZATION_ID,
   name: siteConfig.name,
   url: siteConfig.url,
-  logo: `${siteConfig.url}${siteConfig.logoPath}`,
+  foundingDate: FOUNDING_YEAR,
+  // Square and above Google's 112px minimum (the header logo is 272x90).
+  logo: {
+    '@type': 'ImageObject',
+    url: `${siteConfig.url}/images/finalboss-logo-512.png`,
+    width: 512,
+    height: 512,
+  },
   sameAs: [
     siteConfig.socialLinks.twitter,
     siteConfig.socialLinks.facebook,

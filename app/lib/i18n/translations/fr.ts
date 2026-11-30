@@ -390,7 +390,7 @@ export const fr = {
     about: {
       heading: 'À propos',
       intro1:
-        ' est votre source incontournable pour les actualités gaming, les tests et les guides. Fondé en 2016, nous sommes passionnés par la création du contenu le plus précis et engageant pour la communauté gaming.',
+        ' est votre source incontournable pour les actualités gaming, les tests et les guides. Fondé en {year}, nous sommes passionnés par la création du contenu le plus précis et engageant pour la communauté gaming.',
       intro2:
         'Notre mission est de donner aux gamers les connaissances nécessaires pour prendre des décisions éclairées, que ce soit sur les dernières sorties de jeux, les avancées technologiques ou les tendances de l\'industrie.',
       teamHeading: 'Notre équipe',
@@ -400,15 +400,15 @@ export const fr = {
     writeForUs: {
       heading: 'Écrire pour nous',
       section1Heading:
-        'Soumettez votre article tech invité à notre blog technologique',
+        'Proposez un article tech invité à notre blog technologique',
       section1Content:
-        'Soumettez un article invité à notre blog technologique. Vous voulez écrire pour nous et partager vos articles tech ? Nous acceptons le contenu d\'entreprises, de nouveaux blogueurs, d\'entreprises technologiques, de promoteurs marketing digital, et plus encore. Écrivez pour nous et gagnez en visibilité sur notre blog tech.',
-      section2Heading: 'Pourquoi écrire un article tech invité pour nous ?',
+        'Vous voulez écrire pour nous et partager vos articles avec nos lecteurs ? Nous acceptons les contributions de nouveaux blogueurs, de joueurs, d\'entreprises technologiques et de marques, tant que le texte est utile à notre audience.',
+      section2Heading: 'Pourquoi écrire pour nous ?',
       section2Content:
-        '{name} est engagé dans la qualité et le contenu sélectionné. Nous sommes un nom de confiance dans l\'industrie tech et du divertissement, ayant travaillé à promouvoir des marques majeures comme EA et Ubisoft. Notre objectif est de fournir un contenu de valeur que notre audience adore. Lorsque vous soumettez un article invité à notre blog technologique, vous accédez à une plateforme qui se soucie de la qualité.',
-      section3Heading: 'Sujets pour votre soumission d\'article tech invité',
+        '{name} est engagé dans la qualité et le contenu sélectionné. Nous sommes un nom de confiance dans l\'industrie tech et du divertissement, ayant travaillé à promouvoir des marques majeures comme EA et Ubisoft. Notre objectif est de fournir un contenu de valeur que notre audience adore. Lorsque vous écrivez pour nous, vous contribuez à une plateforme qui se soucie de la qualité.',
+      section3Heading: 'Sujets pour votre article invité',
       section3Intro:
-        'Vous voulez écrire pour notre blog tech ? Nous sommes heureux d\'accepter du contenu pertinent pour l\'industrie tech et notre audience. Sur quoi pouvez-vous soumettre un article tech invité ?',
+        'Nous sommes heureux d\'accepter du contenu pertinent pour l\'industrie tech et pour notre audience. Sur quoi pouvez-vous écrire ?',
       topics: [
         'Tendances Tech',
         'Actualités Tech',
@@ -432,27 +432,27 @@ export const fr = {
         'Web3',
       ],
       section3Outro:
-        'D\'autres idées ? Lorsque vous soumettez votre pitch d\'article invité, dites-nous en plus sur ce que vous voulez écrire. Nous sommes heureux d\'écouter vos idées et de travailler avec vous.',
+        'D\'autres idées ? Quand vous nous écrivez, dites-nous en plus sur ce que vous voulez traiter. Nous sommes heureux d\'écouter vos idées et de travailler avec vous.',
       section4Heading:
-        'Soumettre votre article invité : ce que vous devez savoir avant d\'écrire pour nous',
+        'Ce que vous devez savoir avant d\'écrire pour nous',
       section4Intro:
-        'Nous n\'acceptons pas toutes les soumissions d\'articles invités. Nous recherchons uniquement du contenu de qualité pertinent pour notre niche. Avant de soumettre votre article invité, vous devez savoir :',
+        'Nous n\'acceptons pas toutes les propositions. Nous recherchons uniquement du contenu de qualité pertinent pour notre niche. Avant de nous écrire, vous devez savoir :',
       requirements: [
-        'Les soumissions d\'articles tech invités doivent faire 600 mots ou plus.',
-        'Les articles tech invités doivent être bien rédigés et relus avant soumission.',
-        'Vous devez avoir vos idées pour votre article tech invité prêtes avant de nous contacter.',
+        'Les articles doivent faire 600 mots ou plus.',
+        'Les articles doivent être bien rédigés et relus avant d\'être envoyés.',
+        'Votre idée doit être prête avant de nous contacter.',
         'Nous ne souhaitons pas être contactés par des agences cherchant à nous ajouter à leur liste marketing.',
       ],
       section4Outro1:
-        'Lorsque vous êtes prêt à nous contacter pour soumettre votre article invité à notre blog tech, écrivez à ',
+        'Quand vous êtes prêt à nous parler de votre article invité, écrivez à ',
       section4Outro2: '. Commencez votre objet par « ARTICLE INVITÉ ».',
-      section5Heading: 'En savoir plus sur la soumission d\'un article invité à {name}',
+      section5Heading: 'En savoir plus sur l\'écriture pour {name}',
       section5Content:
-        '{name} est une communauté petite mais en pleine croissance qui offre aux créateurs de contenu et aux marques émergentes une excellente opportunité d\'être publiés et de présenter leur matériel à un réseau social combiné de plus de 6000 abonnés. Nous avons un lectorat mensuel moyen de 30 000 visiteurs uniques provenant du trafic organique naturel grâce à notre site web sain et notre dévouement aux meilleures pratiques. Tous les auteurs qui écrivent pour notre blog tech recevront une attribution appropriée et des backlinks pertinents.',
+        '{name} est une communauté petite mais en pleine croissance qui donne aux auteurs et aux marques émergents l\'occasion d\'être publiés et de présenter leur travail à un réseau social combiné de plus de 6000 abonnés. Nous avons un lectorat mensuel moyen de 30 000 visiteurs uniques. Tous les auteurs qui écrivent pour nous sont crédités par leur nom.',
       section6Heading:
-        'Que contiennent les meilleurs articles tech invités ?',
+        'Qu\'est-ce qui fait un bon article invité ?',
       section6Content:
-        'Il n\'y a rien de spécifique que nous exigeons de nos soumissions d\'articles tech invités en dehors des détails ci-dessus. Cependant, nous pouvons conseiller que les meilleurs articles tech invités incluront des analyses détaillées de la technologie expliquées sans jargon. Nous voulons que votre article tech invité soit compris par tous nos lecteurs, pas seulement les technophiles. Nous recommandons également que vos articles tech invités incluent des sources vers toutes les ressources pertinentes et incluent des statistiques ou des études lorsque c\'est possible pour donner plus d\'autorité à votre article tech invité.',
+        'Nous n\'exigeons rien de spécifique en dehors des détails ci-dessus. Cependant, nous pouvons conseiller que les meilleurs articles incluent des analyses détaillées de la technologie, expliquées sans jargon. Nous voulons que votre texte soit compris par tous nos lecteurs, pas seulement les technophiles. Nous recommandons aussi de citer vos sources et d\'inclure des statistiques ou des études lorsque c\'est possible, pour donner plus d\'autorité à votre article.',
       submitButton: 'Soumettre votre article',
     },
 
@@ -556,5 +556,98 @@ export const fr = {
         'Nous recherchons toujours des rédacteurs passionnés qui vivent et respirent le gaming. Si vous avez des analyses à partager et des histoires à raconter, nous voulons vous entendre.',
       ctaButton: 'Écrire pour nous',
     },
+  },
+
+  // ─── SEO copy: author pages, /authors, /about, /write-for-us, /search, /contact, game pages ───
+  seoPeople: {
+    breadcrumbAuthors: 'Auteurs',
+    author: {
+      metaTitle: '{name} - Auteur',
+      metaDescription:
+        'Lisez les articles de {name} sur {site} : actualités gaming, tests, guides et plus encore.',
+      notFound: 'Auteur introuvable',
+      fallbackTitle: 'Auteur',
+      profileName: '{name} - Profil de l\'auteur',
+      fallbackBio: 'Rédacteur gaming chez {site}',
+      articlesBy: 'Articles de {name}',
+      noArticles: 'Aucun article trouvé.',
+    },
+    authors: {
+      metaTitle: 'Notre équipe et nos rédacteurs',
+      metaDescription:
+        'Découvrez les journalistes et rédacteurs passionnés derrière {name}. Notre équipe vous livre l\'actualité gaming, des tests approfondis et des guides d\'experts.',
+    },
+    about: {
+      metaDescription:
+        'Découvrez l\'équipe de {name}, qui vous propose actualités gaming, tests et guides.',
+    },
+    writeForUs: {
+      metaDescription:
+        'Proposez votre article invité gaming ou tech à la rédaction de {name}.',
+    },
+    search: {
+      description:
+        'Recherchez sur {name} : actualités gaming, guides, tests et analyses tech.',
+      resultsDescription:
+        'Découvrez les articles, guides et tests liés à « {query} » sur {name}.',
+    },
+    contact: {
+      metaDescription:
+        'Contactez l\'équipe de {name} pour un partenariat, une demande presse ou une question de la communauté.',
+    },
+    game: {
+      hubTitle: '{name} : classes, tier list, codes et guides',
+      hubDescription: 'Classes, tier list, codes et guides pour {name}.',
+      detailsTitle: '{name} - Fiche du jeu',
+      notFound: 'Jeu introuvable',
+      error: 'Erreur',
+    },
+  },
+  // ─── SEO: page d'accueil et pages vidéo ───
+  seoHome: {
+    youtubeVideo: 'Vidéo YouTube',
+    playVideo: 'Lire : {title}',
+    homeH1: 'Actus, tests et guides jeux vidéo',
+    homeMetaTitle: '{name} - Actus, tests et guides jeux vidéo',
+    homeMetaDescription:
+      "Toute l'actu des jeux vidéo : nouveautés, tests, guides pas à pas et dossiers tech. Gardez une longueur d'avance dans le monde du gaming.",
+    videosMetaTitle: 'Vidéos gaming',
+    videosMetaDescription: 'Regardez les dernières vidéos gaming, trailers et analyses de {name}.',
+    videoMetaFallback: 'Regardez « {title} » sur {name}.',
+    videoNotFound: 'Vidéo introuvable',
+  },
+
+  // ─── Page article (audit SEO) ───
+  seoArticle: {
+    // Pastilles de la fiche jeu sous un article
+    factMode: 'Mode',
+    factView: 'Vue',
+    factTheme: 'Thème',
+    factFranchise: 'Franchise',
+  },
+
+  // ─── Pages de rubrique : titres et descriptions pour les moteurs, données structurées ───
+  seoSections: {
+    articlesTitle: 'Tous les articles',
+    articlesDescription: 'Parcourez tous nos articles : actualités, tests, guides et technologie.',
+    articlesCrumb: 'Articles',
+    gamingTitle: 'Actualités et articles jeux vidéo',
+    gamingDescription: "Suivez l'actualité du jeu vidéo : sorties, annonces, e-sport et vie des communautés.",
+    reviewsTitle: 'Tests de jeux vidéo',
+    reviewsDescription: 'Nos tests approfondis, avec verdicts et notes, signés par la rédaction de {name}.',
+    guidesTitle: 'Guides et soluces de jeux vidéo',
+    guidesDescription: 'Venez à bout de chaque quête avec les guides, soluces et stratégies de {name}.',
+    technologyTitle: 'Actualités et tests tech gaming',
+    technologyDescription: 'Toute la tech gaming : tests de matériel, nouveautés et innovations du secteur.',
+    gamesTitle: 'Base de données de jeux vidéo',
+    gamesDescription: 'Recherchez et explorez notre base de jeux : notes, dates de sortie et plateformes.',
+    guideGameTitle: 'Guides {game}',
+    guideGameDescription: 'Soluces, astuces et stratégies pour {game}.',
+    // Pages d'archive au-delà de la première ("/reviews/page/2")
+    pageTitle: '{section} – Page {page}',
+    pageHeading: '{section}, page {page}',
+    pageDescription: '{section}, page {page} sur {pages}. Parcourez les articles plus anciens de {name}.',
+    pageCrumb: 'Page {page}',
+    pagerLabel: 'Pagination',
   },
 } as const;

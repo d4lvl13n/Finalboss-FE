@@ -46,6 +46,7 @@ export const GET_GAME_TAG_WITH_POSTS = gql`
           featuredImage {
             node {
               sourceUrl
+              thumb: sourceUrl(size: MEDIUM_LARGE)
             }
           }
           categories {
@@ -89,9 +90,13 @@ export const GET_ALL_GAME_TAGS = gql`
   }
 `;
 
+// hideEmpty drops game tags with no article: their /game pages are noindex, and
+// an index page should not hand out links to pages that ask not to be indexed.
+// (WordPress keeps the post count per tag; it matched "has a post" for all
+// 2,589 tags on finalboss.io and all 34 on finalboss.fr when checked.)
 export const GET_GAME_TAGS_FOR_INDEX = gql`
   query GetGameTagsForIndex($first: Int!, $after: String) {
-    gameTags(first: $first, after: $after) {
+    gameTags(first: $first, after: $after, where: { hideEmpty: true }) {
       nodes {
         name
         slug

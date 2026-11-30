@@ -49,14 +49,14 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const h = getHandheld(params.slug);
-  if (!h) return { title: 'Handheld not found | FinalBoss.io' };
+  if (!h) return { title: 'Handheld not found' };
   const price = startingPrice(h);
   const priceBit = price != null ? ` Priced from ${formatPrice(price)}.` : '';
   const description = (
     h.summary ?? `${h.name}: full specs, configurations, reliability and where to buy.${priceBit}`
   ).slice(0, 200);
   return buildPageMetadata({
-    title: `${h.name}: Specs, Price & Review | FinalBoss.io`,
+    title: `${h.name}: Specs, Price & Review`,
     description,
     path: `/handhelds/${h.slug}`,
     image: getHandheldImage(h.slug)?.url,

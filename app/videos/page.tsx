@@ -14,9 +14,10 @@ export const revalidate = 3600;
 
 export async function generateMetadata() {
   return buildPageMetadata({
-    title: 'Gaming Videos',
-    description: `Watch the latest gaming videos, trailers and breakdowns from ${siteConfig.name}.`,
+    title: t('seoHome.videosMetaTitle'),
+    description: t('seoHome.videosMetaDescription', { name: siteConfig.name }),
     path: '/videos',
+    translated: true,
   });
 }
 
@@ -41,7 +42,7 @@ export default async function VideosPage() {
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'Gaming Videos',
+    name: t('seoHome.videosMetaTitle'),
     url: `${siteConfig.url}/videos`,
     mainEntity: {
       '@type': 'ItemList',

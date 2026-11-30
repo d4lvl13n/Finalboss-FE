@@ -9,6 +9,7 @@ import { t } from '../lib/i18n';
 import { formatDateLong } from '../utils/formatDate';
 import TrackViewContent from './TrackViewContent';
 import GameArticles from './GameArticles';
+import YouTubeFacade from './YouTubeFacade';
 
 interface RelatedArticle {
   id: string;
@@ -239,15 +240,7 @@ export function GameDetails({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {game.videos.map((video, index) => (
                   <div key={index} className="aspect-video">
-                    <iframe
-                      width="100%"
-                      height="100%"
-                      src={`https://www.youtube.com/embed/${video.video_id}`}
-                      title={video.name}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                      className="rounded-lg"
-                    />
+                    <YouTubeFacade id={video.video_id} title={video.name} className="h-full w-full rounded-lg border-0" />
                   </div>
                 ))}
               </div>

@@ -186,11 +186,14 @@
   .fb-panel:first-child { height: 420px; }
   .fb-panel img { left: 0; width: 100%; }
   .fb-panel:first-child img { filter: none; }
-  .fb-vert { writing-mode: horizontal-tb; rotate: none; translate: none; left: 20px; right: 20px; bottom: auto; top: 50%; margin-top: -0.6em; max-height: none; font-size: 17px; }
-  .fb-panel:first-child .fb-vert { display: none; }
+  /* Phones: the vertical label is desktop only. Strips 2-5 show the real <h2>
+     (one line, ellipsis, centred in the strip) so every link has visible text. */
+  .fb-vert { display: none; }
   .fb-info, .fb-panel:first-child .fb-info { left: 20px; right: 20px; width: auto; bottom: 22px; }
   .fb-panel:first-child .fb-info { opacity: 1 !important; visibility: visible !important; }
-  .fb-panel:not(:first-child) .fb-info { display: none; }
+  .fb-panel:not(:first-child) .fb-info { top: 0; bottom: 0; display: flex; align-items: center; opacity: 1 !important; visibility: visible !important; }
+  .fb-panel:not(:first-child) .fb-info .fb-kind, .fb-panel:not(:first-child) .fb-info p, .fb-panel:not(:first-child) .fb-info .fb-btn { display: none; }
+  .fb-panel:not(:first-child) .fb-info h2 { flex: 1; min-width: 0; margin: 0; font-size: 17px; line-height: 1.15; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-wrap: nowrap; text-shadow: 0 2px 0 #000; }
 }
 @media (prefers-reduced-motion: reduce) {
   .fb-panel, .fb-panel img, .fb-info { transition: none !important; }
@@ -245,6 +248,17 @@
    beside the .mv_slot_target marker, so "marker is the only child" = unfilled. */
 .fb-ad-slot { margin: 22px 0; text-align: center; overflow: hidden; }
 .fb-ad-slot:has(> .mv_slot_target:only-child) { margin: 0; }
+/* The first in-feed slot ("feed-1") sits right under the two lead stories. On
+   wide screens that is in view on load: when Journey fills it the feed would
+   jump, so a Mediavine marker there keeps room for a 300x250 unit up front.
+   On phones the two leads stack and push the slot below the first screen,
+   where a late ad moves nothing the reader sees, so no empty box is reserved
+   there (it would stay blank for ad-blocker users and unfilled impressions).
+   Every other slot collapses until it is filled, as above. The archive pages
+   (/reviews/page/2, ...) name their slots "page-N" so they never reserve room. */
+@media (min-width: 761px) {
+  .fb-ad-slot.fb-ad-feed[data-fb-ad="feed-1"]:has(> .mv_slot_target) { margin: 22px 0; min-height: 250px; }
+}
 .fb-ad-slot .ad-label { font-size: 12px; color: var(--fog); margin-bottom: 6px; }
 
 /* ================= SEARCH ================= */
@@ -280,7 +294,14 @@
 .fb-grid-3 + .fb-ad-slot + .fb-grid-3, .fb-grid-3 + .fb-grid-3 { margin-top: 28px; }
 .fb-feed-narrow { max-width: 980px; }
 .fb-feed-narrow .fb-post:first-child { border-top: 0; }
-.fb-pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 34px; }
+.fb-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 34px; }
+/* page numbers: under the two buttons on phones, between them from 700px */
+.fb-pager-pages { order: 3; width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.fb-pager-pages li { display: flex; align-items: center; gap: 6px; }
+.fb-pager-pages a, .fb-pager-pages [aria-current] { min-width: 40px; padding: 9px 12px; text-align: center; font-weight: 700; background: var(--stone); }
+.fb-pager-pages a:hover { background: var(--gold); color: var(--ink); }
+.fb-pager-pages [aria-current] { background: var(--gold); color: var(--ink); }
+@media (min-width: 700px) { .fb-pager-pages { order: 0; width: auto; } }
 /* product hubs (laptops, handhelds): gold title block inside their own column */
 .fb-hero-inline { background: var(--gold); color: var(--ink); padding: 26px 26px 22px; margin-bottom: 30px; clip-path: var(--notch); }
 .fb-hero-inline h1 { font-size: clamp(28px, 4vw, 48px); line-height: 1; margin: 0 0 10px; color: var(--ink); }

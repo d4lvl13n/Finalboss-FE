@@ -28,10 +28,10 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const cat = getCategory(params.slug);
-  if (!cat) return { title: 'Not found | FinalBoss.io' };
+  if (!cat) return { title: 'Not found' };
   const items = categoryHandhelds(cat);
   return buildPageMetadata({
-    title: `${cat.title} | FinalBoss.io`,
+    title: `${cat.title}`,
     description: cat.description,
     path: `/handhelds/best/${cat.slug}`,
     image: items.length ? getHandheldImage(items[0].slug)?.url : undefined,

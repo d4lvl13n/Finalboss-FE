@@ -13,7 +13,7 @@ export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata({
-    title: 'Handheld Gaming PC Comparisons: Head-to-Head Buying Guides | FinalBoss.io',
+    title: 'Handheld Gaming PC Comparisons: Head-to-Head Buying Guides',
     description:
       'Steam Deck vs ROG Ally, Legion Go vs Legion Go 2 and more — head-to-head handheld gaming PC comparisons with spec tables and buying verdicts.',
     path: '/handhelds/compare',

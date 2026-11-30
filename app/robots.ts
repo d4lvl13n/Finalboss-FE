@@ -13,6 +13,7 @@ export default function robots(): MetadataRoute.Robots {
     }, ...blockedCollectors.map(userAgent => ({ userAgent, disallow: '/' }))],
     sitemap: [
       `${baseUrl}/sitemap.xml`,
+      `${baseUrl}/news-sitemap.xml`,
       `${baseUrl}/game/sitemap.xml`,
       `${baseUrl}/gaming-laptops/sitemap.xml`,
       `${baseUrl}/handhelds/sitemap.xml`,

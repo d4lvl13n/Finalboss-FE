@@ -5,14 +5,14 @@ import Link from 'next/link';
 
 import Header from '@/app/components/Header';
 import Footer from '@/app/components/Footer';
-import { buildPageMetadata, absoluteUrl } from '@/app/lib/seo';
+import { buildPageMetadata, absoluteUrl, publisherRef } from '@/app/lib/seo';
 import { getAllHandhelds } from '@/app/lib/handhelds/queries';
 import { DATASET_DATE, formatVerifiedDate } from '@/app/lib/handhelds/format';
 
 export const revalidate = 3600;
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'How We Research Handheld Gaming PCs — Methodology | FinalBoss.io',
+  title: 'How We Research Handheld Gaming PCs — Methodology',
   description:
     'How FinalBoss researches handheld gaming PCs: manufacturer specs pressure-tested against independent testing and owner reports, conflicts recorded, unknowns left blank, every page dated.',
   path: '/handhelds/methodology',
@@ -105,7 +105,7 @@ export default function MethodologyPage() {
             '@type': 'AboutPage',
             name: 'How we research handheld gaming PCs',
             url: absoluteUrl('/handhelds/methodology'),
-            publisher: { '@type': 'Organization', name: 'FinalBoss.io', url: absoluteUrl('/') },
+            publisher: publisherRef,
           }),
         }}
       />

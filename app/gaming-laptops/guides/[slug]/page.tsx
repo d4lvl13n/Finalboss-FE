@@ -32,9 +32,9 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const guide = getGuide(params.slug);
-  if (!guide) return { title: 'Not found | FinalBoss.io' };
+  if (!guide) return { title: 'Not found' };
   return buildPageMetadata({
-    title: `${guide.title} | FinalBoss.io`,
+    title: `${guide.title}`,
     description: guide.description,
     path: `/gaming-laptops/guides/${guide.slug}`,
     image: guide.picks[0] ? getLaptopImage(guide.picks[0].family.slug)?.url : undefined,

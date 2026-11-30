@@ -7,8 +7,10 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
-import { absoluteUrl } from '../lib/seo';
+import { WEBSITE_ID, absoluteUrl, publisherRef } from '../lib/seo';
 import { normalizeWordPressImageSrc } from '../lib/imageUrl';
+import { decodeEntities } from '../lib/categoryHref';
+import { extractReviewConfig } from '../components/Article/reviewConfig';
 import siteConfig, { intlLocale } from '../lib/siteConfig';
 import { cache } from 'react';
 
@@ -166,6 +168,58 @@ function buildMetaDescription(value: string | undefined, fallback: string): stri
   return `${description.slice(0, 152).trimEnd()}...`;
 }
 
+// Built with RegExp(): the tsconfig target is es5, which rejects the u flag in a literal.
+const WORD_CHARACTER = new RegExp('[\\p{L}\\p{N}]', 'u');
+
+// Plain-text word count of the article body, for the structured data.
+function countWords(html: string | undefined): number {
+  const text = decodeEntities(
+    (html || '')
+      .replace(/<!--[\s\S]*?-->/g, ' ')
+      .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ')
+      .replace(/<[^>]*>/g, ' '),
+  );
+  return text.split(/\s+/).filter((word) => WORD_CHARACTER.test(word)).length;
+}
+
+// A social profile as a full URL. A bare handle is only meaningful for X, where
+// the field often holds "@name" or "name"; anything else must already be a link.
+function profileUrl(value: unknown, handleBase?: string): string | undefined {
+  const v = typeof value === 'string' ? value.trim() : '';
+  if (!v) return undefined;
+  if (/^https?:\/\//i.test(v)) return v;
+  if (handleBase && /^@?\w{1,30}$/.test(v)) return `${handleBase}${v.replace(/^@/, '')}`;
+  if (/^(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+\//i.test(v)) return `https://${v}`;
+  return undefined;
+}
+
+interface ArticleImageSource {
+  featuredImage?: {
+    node?: { sourceUrl?: string; mediaDetails?: { width?: number | null; height?: number | null } | null } | null;
+  } | null;
+}
+
+// The default share image is a fixed file we control: 1792x1024.
+const DEFAULT_OG_SIZE =
+  siteConfig.ogImagePath === '/images/finalboss-og-image.jpg' ? { width: 1792, height: 1024 } : {};
+
+// Discover requires og:image ≥1200px wide for hero cards. Fall back to the
+// default OG image (which we control) when the featured image is missing or too
+// narrow. Structured data uses the real featured image instead (see ldImage).
+function resolveShareImage(article: ArticleImageSource): { url: string; width?: number; height?: number } {
+  const node = article.featuredImage?.node;
+  const width = node?.mediaDetails?.width;
+  const height = node?.mediaDetails?.height;
+  const featuredUrl = normalizeWordPressImageSrc(node?.sourceUrl);
+  if (featuredUrl && typeof width === 'number' && width >= 1200) {
+    return {
+      url: absoluteUrl(featuredUrl),
+      ...(typeof height === 'number' ? { width, height } : {}),
+    };
+  }
+  return { url: absoluteUrl(siteConfig.ogImagePath), ...DEFAULT_OG_SIZE };
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const baseUrl = siteConfig.url;
   const article = await getPost(params.slug);
@@ -183,21 +237,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const ogDescription = buildMetaDescription(seo?.opengraphDescription || description, article.title);
   const authorName = article.author?.node?.name;
 
-  // Discover requires og:image ≥1200px wide for hero cards.
-  // Fall back to the default OG image (which we control) when the
-  // featured image is missing or too narrow.
-  const mediaWidth = article.featuredImage?.node?.mediaDetails?.width;
-  const mediaHeight = article.featuredImage?.node?.mediaDetails?.height;
-  const featuredUrl = normalizeWordPressImageSrc(article.featuredImage?.node?.sourceUrl);
-  const hasLargeEnoughImage = featuredUrl && typeof mediaWidth === 'number' && mediaWidth >= 1200;
-  const rawImage = hasLargeEnoughImage ? featuredUrl : siteConfig.ogImagePath;
-  const imageUrl = absoluteUrl(rawImage);
+  const shareImage = resolveShareImage(article);
+  const imageUrl = shareImage.url;
 
   const ogImage: { url: string; secureUrl?: string; width?: number; height?: number } = { url: imageUrl };
   if (imageUrl.startsWith('https://')) ogImage.secureUrl = imageUrl;
-  if (hasLargeEnoughImage && typeof mediaWidth === 'number' && typeof mediaHeight === 'number') {
-    ogImage.width = mediaWidth;
-    ogImage.height = mediaHeight;
+  if (shareImage.width && shareImage.height) {
+    ogImage.width = shareImage.width;
+    ogImage.height = shareImage.height;
   }
 
   return {
@@ -267,45 +314,109 @@ export default async function ArticlePage({ params }: PageProps) {
   // Category-aware structured data: Review (with a real rating) for reviews,
   // NewsArticle for news, Article otherwise — so Google treats each type correctly
   // and we only claim rich-result schema we actually back with on-page data.
+  // Slugs, not names: the French site calls "reviews" "Tests".
   const categoryNodes: { name?: string; slug?: string }[] = article.categories?.nodes || [];
-  const hasCategory = (...names: string[]) =>
-    categoryNodes.some(
-      (c) => names.includes((c.slug || '').toLowerCase()) || names.includes((c.name || '').toLowerCase()),
-    );
+  const hasCategory = (slug: string) => categoryNodes.some((c) => c.slug === slug);
   // "gaming" is FinalBoss's de-facto news bucket (there is no "news" category).
   const isNews = hasCategory('gaming');
-  const isReview = hasCategory('review', 'reviews');
+  const isReview = hasCategory('reviews');
   const primaryCategory = categoryNodes[0]?.name;
 
   const reviewedGame = article.gameTags?.nodes?.[0] as { name?: string; slug?: string } | undefined;
+  // The verdict line as reviews actually write it: "Score: 8/10", "Verdict: 8/10",
+  // "Launch verdict: 9/10" (EN), "Note : 7,5/10", "Ma note : 8/10",
+  // "Note FinalBoss : 9/10" (FR). Only a labelled score counts, never a stray
+  // "x/10" in the text, and only a value Google can accept (0-10).
   const scoreMatch =
     typeof article.content === 'string'
-      ? article.content.match(/(?:Score|Provisional\s+score)\s*:?\s*(\d+(?:[.,]\d+)?)\s*\/\s*10/i)
+      ? article.content.match(
+          /\b(?:Provisional\s+score|Score|(?:Launch\s+)?verdict|(?:Ma\s+)?note(?:\s+FinalBoss)?)\s*:?\s*(\d+(?:[.,]\d+)?)\s*\/\s*10\b/i,
+        )
       : null;
-  const reviewScore = scoreMatch ? Number(scoreMatch[1].replace(',', '.')) : null;
+  const parsedScore = scoreMatch ? Number(scoreMatch[1].replace(',', '.')) : NaN;
+  const reviewScore = parsedScore >= 0 && parsedScore <= 10 ? parsedScore : null;
 
-  const ldImage = [normalizeWordPressImageSrc(article.featuredImage?.node?.sourceUrl)].filter(Boolean);
-  const ldAuthor = {
-    '@type': 'Person',
-    name: article.author?.node?.name,
-    description: article.author?.node?.description,
-    image: article.author?.node?.avatar?.url,
-    sameAs: [
-      article.author?.node?.social?.twitter && `https://x.com/${article.author.node.social.twitter}`,
-      article.author?.node?.social?.linkedin,
-      article.author?.node?.social?.website,
-    ].filter(Boolean),
-  };
-  const ldPublisher = {
-    '@type': 'Organization',
-    name: siteConfig.name,
-    logo: { '@type': 'ImageObject', url: `${siteConfig.url}${siteConfig.logoPath}` },
-  };
+  // Structured data names the article's own image whenever it has one: Google
+  // wants a representative image here, and any size from ~700px is valid. The
+  // 1200px fallback to the brand image only applies to og:image (Discover cards).
+  const featured = article.featuredImage?.node;
+  const featuredUrl = normalizeWordPressImageSrc(featured?.sourceUrl);
+  const shareImage = resolveShareImage(article);
+  const ldImage = featuredUrl
+    ? {
+        '@type': 'ImageObject',
+        url: absoluteUrl(featuredUrl),
+        ...(featured?.mediaDetails?.width && featured?.mediaDetails?.height
+          ? { width: featured.mediaDetails.width, height: featured.mediaDetails.height }
+          : {}),
+      }
+    : {
+        '@type': 'ImageObject',
+        url: shareImage.url,
+        ...(shareImage.width && shareImage.height ? { width: shareImage.width, height: shareImage.height } : {}),
+      };
+
+  // The author is a Person node with a stable @id, shared with the author page.
+  const authorNode = article.author?.node;
+  const authorUrl = authorNode?.slug ? `${siteConfig.url}/author/${authorNode.slug}` : undefined;
+  const social = authorNode?.seo?.social;
+  const authorSameAs = Array.from(
+    new Set(
+      [
+        profileUrl(social?.twitter, 'https://x.com/'),
+        profileUrl(social?.linkedIn),
+        profileUrl(social?.facebook),
+        profileUrl(social?.instagram),
+        profileUrl(social?.youTube),
+        profileUrl(social?.wikipedia),
+      ].filter((url): url is string => Boolean(url)),
+    ),
+  );
+  const authorDescription = stripHtml(authorNode?.description);
+  const ldAuthor = authorNode?.name
+    ? {
+        '@type': 'Person',
+        ...(authorUrl ? { '@id': `${authorUrl}#person`, url: authorUrl } : {}),
+        name: authorNode.name,
+        ...(authorDescription ? { description: authorDescription } : {}),
+        ...(authorNode.avatar?.url ? { image: authorNode.avatar.url } : {}),
+        ...(authorSameAs.length ? { sameAs: authorSameAs } : {}),
+      }
+    : // No named author: the publication itself stands behind the article.
+      publisherRef;
+
   const ldDescription = (article.excerpt || article.title || '')
     .replace(/<[^>]*>/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
   const ldPageId = `${siteConfig.url}/${article.slug}`;
+  const ldCommon = {
+    author: ldAuthor,
+    publisher: publisherRef,
+    isPartOf: { '@id': WEBSITE_ID },
+    datePublished: article.date,
+    dateModified: article.modified,
+    image: ldImage,
+    wordCount: countWords(article.content),
+    inLanguage: siteConfig.lang,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': ldPageId },
+  };
+
+  // The pros and cons shown in the review summary, as the review's notes.
+  const ldNotes = (items: unknown) => {
+    const names = Array.isArray(items)
+      ? items.filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+      : [];
+    return names.length
+      ? {
+          '@type': 'ItemList',
+          itemListElement: names.map((name, index) => ({ '@type': 'ListItem', position: index + 1, name })),
+        }
+      : undefined;
+  };
+  const reviewConfig = isReview ? extractReviewConfig(article.content || '').config : undefined;
+  const positiveNotes = ldNotes(reviewConfig?.pros);
+  const negativeNotes = ldNotes(reviewConfig?.cons);
 
   // A valid Review rich result requires a real on-page rating + the reviewed item.
   const postSchema =
@@ -320,14 +431,10 @@ export default async function ArticlePage({ params }: PageProps) {
             ...(reviewedGame.slug ? { url: `${siteConfig.url}/game/${reviewedGame.slug}` } : {}),
           },
           reviewRating: { '@type': 'Rating', ratingValue: reviewScore, bestRating: 10, worstRating: 0 },
-          author: ldAuthor,
-          publisher: ldPublisher,
-          datePublished: article.date,
-          dateModified: article.modified,
+          ...(positiveNotes ? { positiveNotes } : {}),
+          ...(negativeNotes ? { negativeNotes } : {}),
           reviewBody: ldDescription,
-          image: ldImage,
-          inLanguage: siteConfig.lang,
-          mainEntityOfPage: { '@type': 'WebPage', '@id': ldPageId },
+          ...ldCommon,
         }
       : {
           '@context': 'https://schema.org',
@@ -335,15 +442,9 @@ export default async function ArticlePage({ params }: PageProps) {
           '@type': isNews && !isReview ? 'NewsArticle' : 'Article',
           ...(primaryCategory ? { articleSection: primaryCategory } : {}),
           headline: article.title,
-          image: ldImage,
-          author: ldAuthor,
-          publisher: ldPublisher,
-          datePublished: article.date,
-          dateModified: article.modified,
           description: ldDescription,
           isAccessibleForFree: true,
-          inLanguage: siteConfig.lang,
-          mainEntityOfPage: { '@type': 'WebPage', '@id': ldPageId },
+          ...ldCommon,
           ...(article.gameTags?.nodes?.length
             ? {
                 about: article.gameTags.nodes.map((tag: { name: string; slug: string }) => ({
@@ -364,45 +465,7 @@ export default async function ArticlePage({ params }: PageProps) {
           __html: JSON.stringify(postSchema),
         }}
       />
-      {/* Breadcrumb structured data */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'BreadcrumbList',
-            itemListElement: (function () {
-              const base = siteConfig.url;
-              const category = article.categories?.nodes?.[0];
-              const items = [
-                { '@type': 'ListItem', position: 1, name: 'Home', item: `${base}/` },
-              ];
-              if (category?.name && category?.slug) {
-                items.push({
-                  '@type': 'ListItem',
-                  position: 2,
-                  name: category.name,
-                  item: `${base}/articles?category=${category.slug}`,
-                });
-                items.push({
-                  '@type': 'ListItem',
-                  position: 3,
-                  name: article.title,
-                  item: `${base}/${article.slug}`,
-                });
-              } else {
-                items.push({
-                  '@type': 'ListItem',
-                  position: 2,
-                  name: article.title,
-                  item: `${base}/${article.slug}`,
-                });
-              }
-              return items;
-            })(),
-          }),
-        }}
-      />
+      {/* The article's one BreadcrumbList is emitted by the visible breadcrumb (Breadcrumbs.tsx). */}
       <ArticleContent article={article} extras={extras} />
       <Footer />
     </>

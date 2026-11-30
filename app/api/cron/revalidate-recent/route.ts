@@ -31,6 +31,11 @@ export const maxDuration = 30;
 // Overridable so the sweep can be widened to backfill after an incident.
 const LOOKBACK_MINUTES = Number(process.env.REVALIDATE_LOOKBACK_MINUTES) || 15;
 
+// Section listings (the newest 24 posts of each). Any changed post may belong
+// on one of them, and the route cache would otherwise keep serving the old
+// list for up to an hour.
+const SECTION_ROOTS = ['/articles', '/gaming', '/reviews', '/guides', '/technology'];
+
 function isAuthorized(request: NextRequest): boolean {
   const secret = process.env.CRON_SECRET;
 
@@ -66,8 +71,15 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ ok: true, since, revalidated: 0, paths: [] });
     }
 
+    // A changed post can sit on any section listing. publicationPaths already
+    // covers '/', '/articles', '/guides' and the per-game pages; the other
+    // section roots are added here so a new post reaches them within minutes
+    // too, not after the hour-long fallback. Deeper pages (/<section>/page/N)
+    // catch up through that fallback.
+    const purge = Array.from(new Set([...paths, ...SECTION_ROOTS]));
+
     const failed: string[] = [];
-    for (const path of paths) {
+    for (const path of purge) {
       try {
         revalidatePath(path);
       } catch (error) {
@@ -78,15 +90,15 @@ export async function GET(request: NextRequest) {
     }
 
     console.log(
-      `[cron/revalidate-recent] purged ${paths.length - failed.length} paths (${postsChecked} articles) since ${since}`,
+      `[cron/revalidate-recent] purged ${purge.length - failed.length} paths (${postsChecked} articles) since ${since}`,
     );
 
     return NextResponse.json({
       ok: failed.length === 0,
       since,
       postsChecked,
-      revalidated: paths.length - failed.length,
-      paths,
+      revalidated: purge.length - failed.length,
+      paths: purge,
       failed,
     });
   } catch (error) {

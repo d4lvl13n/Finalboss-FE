@@ -159,6 +159,11 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // Page 1 of an archive is the section itself. Declared here, not only in
+      // the page: on OpenNext a cached redirect from an ISR page is replayed
+      // without its Location header (see cloudflare/guide-redirects.ts).
+      { source: '/:section(articles|gaming|reviews|guides|technology)/page/1', destination: '/:section', permanent: true },
+      { source: '/guides/:slug/page/1', destination: '/guides/:slug', permanent: true },
       { source: '/game/the-legend-of-zelda-tears-of-the-kingdom/recipes/page/1', destination: '/game/the-legend-of-zelda-tears-of-the-kingdom/recipes', permanent: true },
       { source: '/game/the-legend-of-zelda-tears-of-the-kingdom/recipes/effect/:effect/page/1', destination: '/game/the-legend-of-zelda-tears-of-the-kingdom/recipes/effect/:effect', permanent: true },
       // Emit a real HTTP Location header for the first listing page. Static
@@ -354,7 +359,7 @@ const nextConfig = {
       },
       {
         source: "/editor's pick",
-        destination: '/features',
+        destination: '/articles',
         permanent: true,
       },
       {
@@ -374,37 +379,44 @@ const nextConfig = {
       },
       {
         source: '/category/movies',
-        destination: '/features',
+        destination: '/articles',
         permanent: true,
       },
       {
         source: '/category/tv',
-        destination: '/features',
+        destination: '/articles',
         permanent: true,
       },
       {
         source: '/category/TV',
-        destination: '/features',
+        destination: '/articles',
         permanent: true,
       },
       {
         source: '/movies',
-        destination: '/features',
+        destination: '/articles',
         permanent: true,
       },
       {
         source: '/cinema',
-        destination: '/features',
+        destination: '/articles',
         permanent: true,
       },
       {
         source: '/tv shows',
-        destination: '/features',
+        destination: '/articles',
         permanent: true,
       },
       {
         source: '/thg-movie',
-        destination: '/features',
+        destination: '/articles',
+        permanent: true,
+      },
+      // /features was a hardcoded mock page (soft 404). Redirect it straight to
+      // /articles, and keep every redirect above pointing there directly (no chains).
+      {
+        source: '/features',
+        destination: '/articles',
         permanent: true,
       },
       {

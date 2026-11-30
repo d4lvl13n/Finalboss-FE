@@ -12,7 +12,7 @@ import { GLOSSARY } from '@/app/lib/handhelds/glossary';
 export const revalidate = 3600;
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Handheld Gaming PC Glossary: TDP, SteamOS, Hall-Effect Sticks & More | FinalBoss.io',
+  title: 'Handheld Gaming PC Glossary: TDP, SteamOS, Hall-Effect Sticks & More',
   description:
     'Plain-English explanations of the handheld gaming PC terms that actually affect your purchase — TDP, SteamOS vs Windows, Hall-effect sticks, OCuLink, FSR and more.',
   path: '/handhelds/glossary',

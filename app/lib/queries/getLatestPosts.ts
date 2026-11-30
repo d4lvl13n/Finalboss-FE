@@ -13,7 +13,14 @@ export const GET_LATEST_POSTS = gql`
         featuredImage {
           node {
             sourceUrl
+            # Renditions WordPress already generates, for the responsive hero
             thumb: sourceUrl(size: MEDIUM_LARGE)
+            large: sourceUrl(size: LARGE)
+            big: sourceUrl(size: _1536X1536)
+            mediaDetails {
+              width
+              height
+            }
           }
         }
         categories {

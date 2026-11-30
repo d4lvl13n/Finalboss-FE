@@ -24,9 +24,9 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const term = getTerm(params.slug);
-  if (!term) return { title: 'Not found | FinalBoss.io' };
+  if (!term) return { title: 'Not found' };
   return buildPageMetadata({
-    title: `${term.term} — What It Is & Why It Matters | FinalBoss.io`,
+    title: `${term.term} — What It Is & Why It Matters`,
     description: term.short,
     path: `/gaming-laptops/glossary/${term.slug}`,
   });

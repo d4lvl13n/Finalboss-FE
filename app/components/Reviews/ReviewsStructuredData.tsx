@@ -1,80 +1,17 @@
-import React from 'react';
-import siteConfig from '../../lib/siteConfig';
+import SectionStructuredData from '../Section/SectionStructuredData';
+import { sectionInfo } from '../../lib/sections';
 
-interface Review {
-  id: string;
-  title: string;
-  slug: string;
-  excerpt: string;
-  author?: {
-    node: {
-      name: string;
-      avatar?: {
-        url: string;
-      };
-      description?: string;
-    };
-  };
-  date: string;
-  featuredImage?: {
-    node?: {
-      sourceUrl?: string;
-    };
-  };
-}
-
-export default function ReviewsStructuredData({ reviews }: { reviews: Review[] }) {
-  const baseUrl = siteConfig.url;
-  
-  // Use CollectionPage schema for the reviews listing page
-  // Individual review pages should have the Review schema with ratings
-  const collectionPageData = {
-    "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    "name": `Game Reviews | ${siteConfig.name}`,
-    "description": `Read in-depth game reviews, verdicts, and ratings from the ${siteConfig.name} editorial team.`,
-    "url": `${baseUrl}/reviews`,
-    "mainEntity": {
-      "@type": "ItemList",
-      "numberOfItems": reviews.length,
-      "itemListElement": reviews.map((review, index) => ({
-        "@type": "ListItem",
-        "position": index + 1,
-        "url": `${baseUrl}/${review.slug}`,
-        "name": review.title
-      }))
-    }
-  };
-
-  const breadcrumbData = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Home",
-        "item": `${baseUrl}/`
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Reviews",
-        "item": `${baseUrl}/reviews`
-      }
-    ]
-  };
-
+// The listing page is a collection of reviews. Each review's own page carries
+// the Review markup with its rating; repeating a rating here would misstate it.
+export default function ReviewsStructuredData({ reviews }: { reviews: { title: string; slug: string }[] }) {
+  const section = sectionInfo('reviews');
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionPageData) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbData) }}
-      />
-    </>
+    <SectionStructuredData
+      name={section.title}
+      description={section.description}
+      path={section.path}
+      crumbs={[{ name: section.label, path: section.path }]}
+      posts={reviews}
+    />
   );
 }
