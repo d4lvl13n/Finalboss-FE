@@ -374,6 +374,19 @@ export const sectorPoints: Partial<Record<string, MapPoint>> = {
 
 export const additionalLocations: AddedMapLocation[] = [
   {
+    id: "charred-toros-chromium-w10-la-perle",
+    name: {"en": "Charred Toros & Chromium W-10", "fr": "Charred Toros et W-10 Chromium"},
+    category: "secrets",
+    region: "La Perle",
+    directions: {
+      en: "Look for the yellow house next to the fire station on NW 10th Avenue. Go over the red fence by the fire trucks and follow the side of the house to the back door. The Chromium W-10 is in the open gun case on the bed. Take the yellow-and-black Toros from the front yard on your way out.",
+      fr: "Sur NW 10th Avenue, cherchez la maison jaune à côté de la caserne de pompiers. Passez par-dessus la grille rouge près des camions, puis longez la maison jusqu’à la porte arrière. La W-10 Chromium est dans la mallette ouverte sur le lit. En repartant, prenez la Toros jaune et noire dans la cour devant la maison.",
+    },
+    guide: {"en": "/gta-6-gang-operations#locations-by-gang", "fr": "/gta-6-operations-de-gangs-dans-39-emplacements-et-comment-tous-les-nettoyer-pour-les-100#locations-by-gang"},
+    position: [3968, 3609],
+    verifiedInVideo: true,
+  },
+  {
     id: "crowex-kaleidoscope-casanova",
     name: {"en": "Crowex Octane “Kaleidoscope”", "fr": "Crowex Octane « Kaleidoscope »"},
     category: "watches",
