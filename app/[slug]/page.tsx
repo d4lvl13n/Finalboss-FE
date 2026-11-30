@@ -148,8 +148,10 @@ function stripHtml(value: string | undefined): string {
 
 function cleanArticleTitle(value: string | undefined, fallback: string): string {
   const rawTitle = stripHtml(value || fallback);
+  // "My WordPress" is the unset site name of a WordPress backend, which its SEO
+  // plugin appends to every title.
   const withoutBrandSuffix = rawTitle
-    .replace(/\s*(?:[-–—|:]\s*)(?:FinalBoss(?:\.io)?|Final Boss(?:\.io)?)(?:\s*[-–—|:].*)?$/i, '')
+    .replace(/\s*(?:[-–—|:]\s*)(?:Final ?Boss(?:\.(?:io|fr))?|My WordPress)(?:\s*[-–—|:].*)?$/i, '')
     .trim();
 
   return withoutBrandSuffix || stripHtml(fallback);
