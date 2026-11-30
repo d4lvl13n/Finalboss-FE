@@ -1,0 +1,55 @@
+.callout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--gold);
+  background: var(--pit);
+  color: var(--bone);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.callout:hover {
+  border-color: var(--gold);
+}
+
+.callout svg {
+  flex-shrink: 0;
+  color: var(--gold);
+}
+
+.callout span {
+  flex: 1;
+}
+
+.hub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 12px;
+}
+
+.hub a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  background: var(--pit);
+  color: var(--bone);
+  font-weight: 700;
+}
+
+.hub a:first-child {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.hub a:hover {
+  border-color: var(--gold);
+}

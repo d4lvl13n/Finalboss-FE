@@ -26,6 +26,7 @@ export const en = {
     reviews: 'Reviews',
     guides: 'Guides',
     gta6Guides: 'GTA 6 Guides',
+    gta6Map: 'GTA 6 Interactive Map',
     technology: 'Technology',
     videos: 'Videos',
     games: 'Games',

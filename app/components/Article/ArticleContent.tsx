@@ -20,6 +20,7 @@ import ArticleReactions, { type ContentType } from './ArticleReactions';
 import TrackViewContent from '../TrackViewContent';
 import GooglePreferredSource from '../GooglePreferredSource';
 import GameMetaCard from '../GameMetaCard';
+import Gta6MapCallout from '../gta6-map/Gta6MapCallout';
 import { t } from '../../lib/i18n';
 
 // SERVER component. The article shell, its body and its related links are all
@@ -406,6 +407,8 @@ export default function ArticleContent({ article, extras }: ArticleContentProps)
               wrapper so the column can shrink without breaking responsive ad iframes. */}
           <div className="grow basis-0 min-w-0 max-w-3xl xl:max-w-[740px]">
             <div className="py-6 sm:py-7">
+              <Gta6MapCallout slug={currentSlug} gameSlug={primaryGameTag?.slug} />
+
               <ArticleBodyWithAds
                 content={contentFinal}
                 articleTitle={article.title}

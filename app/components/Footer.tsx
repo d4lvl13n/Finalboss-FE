@@ -3,6 +3,7 @@ import Image from 'next/image';
 import siteConfig from '../lib/siteConfig';
 import { t } from '../lib/i18n';
 import { TOTK_BUILDS_PATH } from '../lib/totk-builds/types';
+import { gta6MapPath } from '../lib/gta6-map-paths';
 import { RECIPES_PATH } from '../lib/totk-recipes/types';
 import SignupForm from './SignupForm';
 import GooglePreferredSource from './GooglePreferredSource';
@@ -21,6 +22,7 @@ const categories = [
   { href: '/reviews', label: t('nav.reviews') },
   { href: '/guides', label: t('nav.guides') },
   { href: '/game/gta-6', label: t('nav.gta6Guides') },
+  { href: gta6MapPath, label: t('nav.gta6Map') },
   { href: '/games', label: t('nav.games') },
   { href: TOTK_BUILDS_PATH, label: t('nav.totkBuilds') },
   { href: RECIPES_PATH, label: t('nav.totkRecipes') },

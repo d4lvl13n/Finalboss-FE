@@ -100,6 +100,12 @@ const nextConfig = {
         has: [{ type: 'query', key }],
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, follow' }],
       })),
+      // Map tiles never change in place: a new map gets a new version folder.
+      // (Cloudflare serves static files itself and reads public/_headers.)
+      {
+        source: '/gta-6-map/tiles/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
       {
         source: '/:path*',
         headers: [

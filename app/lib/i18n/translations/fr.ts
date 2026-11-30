@@ -28,6 +28,7 @@ export const fr = {
     reviews: 'Tests',
     guides: 'Guides',
     gta6Guides: 'Guides GTA 6',
+    gta6Map: 'Carte interactive GTA 6',
     technology: 'Technologie',
     videos: 'Vidéos',
     games: 'Jeux',
