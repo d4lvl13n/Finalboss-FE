@@ -3,13 +3,10 @@ import siteConfig from '../lib/siteConfig';
 import { t } from '../lib/i18n';
 
 export const metadata = buildPageMetadata({
-  title: 'Privacy Policy',
-  description: `Understand how ${siteConfig.name} collects, uses, and protects your information.`,
+  title: t('pages.privacy.heading'),
+  description: t('seoPeople.privacy.metaDescription', { name: siteConfig.name }),
   path: '/privacy-policy',
-  robots: {
-    index: true,
-    follow: true,
-  },
+  translated: true,
 });
 
 export default function PrivacyPolicyPage() {

@@ -595,6 +595,12 @@ export const fr = {
       metaDescription:
         'Contactez l\'équipe de {name} pour un partenariat, une demande presse ou une question de la communauté.',
     },
+    privacy: {
+      metaDescription: 'Comment {name} collecte, utilise et protège vos informations.',
+    },
+    terms: {
+      metaDescription: 'Les conditions d\'utilisation des contenus et services de {name}.',
+    },
     game: {
       hubTitle: '{name} : classes, tier list, codes et guides',
       hubDescription: 'Classes, tier list, codes et guides pour {name}.',

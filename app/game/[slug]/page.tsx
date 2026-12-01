@@ -537,7 +537,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           image,
           ...(screenshotImage ? { imageWidth: 1920, imageHeight: 1080 } : {}),
           type: 'website',
-          robots: { index: true, follow: true },
+          // The GTA 6 hub is the one game hub that exists, translated, on both sites.
+          translated: isGta6Hub(params.slug),
         });
       }
     }

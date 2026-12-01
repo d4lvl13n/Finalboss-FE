@@ -8,10 +8,6 @@ export const metadata = buildPageMetadata({
   description: t('seoPeople.contact.metaDescription', { name: siteConfig.name }),
   path: '/contact',
   translated: true,
-  robots: {
-    index: true,
-    follow: true,
-  },
 });
 
 export default function ContactPage() {

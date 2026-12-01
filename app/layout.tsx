@@ -15,7 +15,7 @@ import BackToTop from './components/BackToTop';
 import GAPageviews from './components/GAPageviews';
 import MetaPixel from './components/MetaPixel';
 import siteConfig, { intlLocale } from './lib/siteConfig';
-import { FOUNDING_YEAR, ORGANIZATION_ID, WEBSITE_ID, publisherRef } from './lib/seo';
+import { DEFAULT_ROBOTS, FOUNDING_YEAR, ORGANIZATION_ID, WEBSITE_ID, publisherRef } from './lib/seo';
 
 // Two families for the whole site, self-hosted by next/font (no request to
 // Google at runtime). Body text is the variable Instrument Sans; display is
@@ -91,13 +91,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
   },
-  robots: {
-    index: true,
-    follow: true,
-    'max-image-preview': 'large',
-    'max-snippet': -1,
-    'max-video-preview': -1,
-  },
+  robots: DEFAULT_ROBOTS,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

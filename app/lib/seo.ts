@@ -11,6 +11,17 @@ export const WEBSITE_ID = `${siteConfig.url}/#website`;
 export const publisherRef = { '@id': ORGANIZATION_ID } as const;
 export const FOUNDING_YEAR = '2016';
 
+// Site-wide robots rules, declared in app/layout.tsx. Next.js replaces (does
+// not merge) the layout's robots when a page sets its own, so buildPageMetadata
+// re-applies these under any page-specific index/follow choice.
+export const DEFAULT_ROBOTS = {
+  index: true,
+  follow: true,
+  'max-image-preview': 'large',
+  'max-snippet': -1,
+  'max-video-preview': -1,
+} as const;
+
 // The English and French sites share their page addresses: /guides on
 // finalboss.io is /guides on www.finalboss.fr, translated. hreflang links tell
 // search engines which language each one serves. Only emitted on these two
@@ -108,7 +119,9 @@ export function buildPageMetadata({
       ...(languages ? { languages } : {}),
     },
     ...(keywords?.length ? { keywords } : {}),
-    ...(robots ? { robots } : {}),
+    ...(robots
+      ? { robots: typeof robots === 'string' ? robots : { ...DEFAULT_ROBOTS, ...robots } }
+      : {}),
     openGraph: {
       title,
       description,

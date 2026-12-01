@@ -103,7 +103,7 @@ async function fetchJsonPage<T>(url: string): Promise<{ rows: T[]; totalPages: n
 
 async function fetchRecentPosts(nowMs: number): Promise<WpNewsPost[]> {
   const afterMs = Math.floor((nowMs - WINDOW_MS) / BUCKET_MS) * BUCKET_MS;
-  const after = new Date(afterMs).toISOString().replace(/\.\d{3}Z$/, '');
+  const after = new Date(afterMs).toISOString().replace(/\.\d{3}Z$/, 'Z');
   const pageUrl = (page: number) =>
     `${siteConfig.wordpressUrl}/wp-json/wp/v2/posts?after=${encodeURIComponent(after)}` +
     `&per_page=${PER_PAGE}&page=${page}&orderby=date&order=desc&status=publish` +

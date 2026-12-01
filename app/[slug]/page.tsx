@@ -327,14 +327,22 @@ export default async function ArticlePage({ params }: PageProps) {
   // "Launch verdict: 9/10" (EN), "Note : 7,5/10", "Ma note : 8/10",
   // "Note FinalBoss : 9/10" (FR). Only a labelled score counts, never a stray
   // "x/10" in the text, and only a value Google can accept (0-10).
-  const scoreMatch =
-    typeof article.content === 'string'
-      ? article.content.match(
-          /\b(?:Provisional\s+score|Score|(?:Launch\s+)?verdict|(?:Ma\s+)?note(?:\s+FinalBoss)?)\s*:?\s*(\d+(?:[.,]\d+)?)\s*\/\s*10\b/i,
-        )
-      : null;
-  const parsedScore = scoreMatch ? Number(scoreMatch[1].replace(',', '.')) : NaN;
-  const reviewScore = parsedScore >= 0 && parsedScore <= 10 ? parsedScore : null;
+  // Matched on the text without tags, so "<strong>Note :</strong> 8/10" and
+  // "Note&nbsp;: 8/10" count too. A score declared in the review box
+  // (data-score) is used when the text has no labelled score.
+  const contentHtml = typeof article.content === 'string' ? article.content : '';
+  const reviewConfig = isReview ? extractReviewConfig(contentHtml).config : undefined;
+  const contentText = contentHtml
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;|&#160;|&#xa0;/gi, ' ');
+  const scoreMatch = contentText.match(
+    /\b(?:Provisional\s+score|Score|(?:Launch\s+)?verdict|(?:Ma\s+)?note(?:\s+FinalBoss)?)\s*:?\s*(\d+(?:[.,]\d+)?)\s*\/\s*10\b/i,
+  );
+  const validScore = (value: number | undefined) =>
+    typeof value === 'number' && value >= 0 && value <= 10 ? value : null;
+  const reviewScore =
+    validScore(scoreMatch ? Number(scoreMatch[1].replace(',', '.')) : undefined) ??
+    validScore(reviewConfig?.score);
 
   // Structured data names the article's own image whenever it has one: Google
   // wants a representative image here, and any size from ~700px is valid. The
@@ -414,7 +422,6 @@ export default async function ArticlePage({ params }: PageProps) {
         }
       : undefined;
   };
-  const reviewConfig = isReview ? extractReviewConfig(article.content || '').config : undefined;
   const positiveNotes = ldNotes(reviewConfig?.pros);
   const negativeNotes = ldNotes(reviewConfig?.cons);
 

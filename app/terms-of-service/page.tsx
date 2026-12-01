@@ -3,9 +3,10 @@ import siteConfig from '../lib/siteConfig';
 import { t } from '../lib/i18n';
 
 export const metadata = buildPageMetadata({
-  title: 'Terms of Service',
-  description: `Review the terms and conditions for using ${siteConfig.name} content and services.`,
+  title: t('pages.terms.heading'),
+  description: t('seoPeople.terms.metaDescription', { name: siteConfig.name }),
   path: '/terms-of-service',
+  translated: true,
 });
 
 export default function TermsOfServicePage() {
