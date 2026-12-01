@@ -5,6 +5,7 @@ import { t } from '../../lib/i18n';
 import { formatDate } from '../../utils/formatDate';
 import { normalizeWordPressImageSrc } from '../../lib/imageUrl';
 import type { ExtraPost } from '../../lib/articleExtras';
+import AdSlot from '../Section/AdSlot';
 
 interface RelatedArticlesProps {
   articles: ExtraPost[];
@@ -83,6 +84,10 @@ export default function RelatedArticles({
               ))}
             </div>
           </>
+        )}
+
+        {articles.length > 0 && authorPosts && authorPosts.length > 0 && (
+          <AdSlot id="article-between-related" format="feed" />
         )}
 
         {authorPosts && authorPosts.length > 0 && (

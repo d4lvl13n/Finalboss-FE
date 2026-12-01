@@ -88,13 +88,21 @@
 @keyframes fb-label { 0%, 99.7% { color: var(--bone); } 100% { color: var(--win); } }
 
 /* ---------- three-column layout ---------- */
-.fb-cols { display: flex; justify-content: center; gap: 48px; max-width: 1400px; margin: 0 auto; }
+.fb-cols { display: flex; justify-content: center; gap: 32px; max-width: 1400px; margin: 0 auto; }
+@media (min-width: 1440px) { .fb-cols { gap: 48px; max-width: 1480px; } }
+@media (min-width: 1760px) { .fb-cols { max-width: 1560px; } }
 .fb-rail { width: 220px; flex-shrink: 0; padding-top: 28px; }
 .fb-rail .article-toc h2 { font-family: var(--font-hud), monospace; font-size: 16px; font-weight: 700; color: var(--fog); margin: 0 0 10px; letter-spacing: 0; }
 .fb-rail .article-toc a { display: block; padding: 6px 0 6px 14px; border-left: 3px solid var(--line); color: var(--fog); font-size: 14px; line-height: 1.35; }
 .fb-rail .article-toc a:hover { color: var(--gold); border-color: var(--gold); }
 .fb-rail .article-toc li { padding-left: 0 !important; }
 .fb-rail .sticky { max-height: calc(100vh - 120px); overflow-y: auto; }
+
+/* Right article rail: 300px wide so standard 300x600 / 300x250 units fit cleanly.
+   The outer <aside> stretches to the article height in flex, allowing the sticky
+   bottom ad slot to travel cleanly alongside the reader with zero prose intrusion. */
+.fb-article-aside { width: 300px; flex-shrink: 0; padding-top: 28px; }
+.fb-article-aside-sticky { position: sticky; top: 120px; margin-top: 28px; }
 
 /* ---------- article body ---------- */
 .fb-article .prose { color: var(--bone); font-family: var(--font-text), system-ui, sans-serif; }

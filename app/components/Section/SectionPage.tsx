@@ -119,7 +119,7 @@ export default function SectionPage({
 
             <aside className="fb-section-rail">
               <div className="fb-section-rail-top">
-                <AdSlot id="rail" format="rail" />
+                <AdSlot id="rail" format="rail" slot="content" minWidth={1100} sizes="d300x250" />
                 {/* Always something useful here, so the column is never an empty
                     gap when no ad fills the slot above. */}
                 <nav className="fb-rail-nav" aria-label={t('footer.categories')}>
@@ -132,7 +132,7 @@ export default function SectionPage({
                 </nav>
               </div>
               <div className="fb-section-rail-sticky">
-                <AdSlot id="rail-2" format="rail" />
+                <AdSlot id="rail-2" format="rail" slot="sidebar" minWidth={1100} sizes="d300x600,d300x250" />
               </div>
             </aside>
           </div>

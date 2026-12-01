@@ -5,9 +5,8 @@ import '../../styles/ads.css';
 import '../../styles/boss.css';
 import { formatDate } from '../../utils/formatDate';
 import RelatedArticles from './RelatedArticles';
-import { ResponsiveAd, VerticalAd } from '../AdSense/AdBanner';
+import AdSlot from '../Section/AdSlot';
 import InlineRelatedLinks from './InlineRelatedLinks';
-import { SHOW_MANUAL_ADS } from '../../lib/adsConfig';
 import { contextualizeKinguinLinks } from '../../lib/kinguin';
 import { normalizeWordPressImageSrc } from '../../lib/imageUrl';
 import { articleHeadings, withUniqueHeadingIds } from '../../lib/articleHeadings';
@@ -290,9 +289,16 @@ export default function ArticleContent({ article, extras }: ArticleContentProps)
             </div>
           </div>
 
-          <aside className="hidden xl:block w-[290px] flex-shrink-0 pt-7">
-            <div className="sticky top-32 space-y-8">
-              {articlesToShow.length > 0 && (
+          <aside className="fb-article-aside hidden xl:flex xl:flex-col">
+            {articlesToShow.length > 0 && (
+              <>
+                <AdSlot
+                  id="article-rail-top"
+                  format="rail"
+                  slot="content"
+                  minWidth={1280}
+                  sizes="d300x250"
+                />
                 <section className="fb-side">
                   <h2>{(gameArticles.length ? primaryGameTag?.name : primaryCategory?.name) || t('article.relatedTitle')}</h2>
                   {articlesToShow.slice(0, 4).map((post) => (
@@ -301,25 +307,25 @@ export default function ArticleContent({ article, extras }: ArticleContentProps)
                     </Link>
                   ))}
                 </section>
-              )}
-              {SHOW_MANUAL_ADS && (
-                <div>
-                  <div className="ad-label text-xs mb-3">{t('article.adLabel')}</div>
-                  <VerticalAd adSlot="1258229391" />
-                </div>
-              )}
+              </>
+            )}
+            <div className="fb-article-aside-sticky">
+              <AdSlot
+                id="article-rail-sticky"
+                format="rail"
+                slot="sidebar"
+                minWidth={1280}
+                sizes="d300x600,d300x250"
+              />
             </div>
           </aside>
         </div>
       </div>
 
-      {/* 🎯 AD PLACEMENT 3: Before related articles - premium position */}
-      {SHOW_MANUAL_ADS && (
-        <div className="article-ad-bottom max-w-4xl mx-auto px-4">
-          <div className="ad-label">{t('article.adLabel')}</div>
-          <ResponsiveAd adSlot="9184820874" />
-        </div>
-      )}
+      {/* Non-intrusive end-of-article slot between the article end panel and related reading list */}
+      <div className="max-w-4xl mx-auto px-5 sm:px-6">
+        <AdSlot id="article-below-end" format="feed" />
+      </div>
 
       <RelatedArticles
         articles={articlesToShow}

@@ -10,6 +10,7 @@ import Image from 'next/image';
 
 import Header from '@/app/components/Header';
 import Footer from '@/app/components/Footer';
+import AdSlot from '@/app/components/Section/AdSlot';
 import { buildPageMetadata, absoluteUrl } from '@/app/lib/seo';
 import AmazonBox from '@/app/components/handhelds/AmazonBox';
 import HandheldCard from '@/app/components/handhelds/HandheldCard';
@@ -155,6 +156,8 @@ export default function HandheldPage({ params }: Props) {
                 <p className="mt-3 text-xs text-gray-500">{PRICE_VOLATILITY_NOTE}</p>
               </section>
 
+              <AdSlot id="handheld-mid-1" format="feed" />
+
               {h.display ? (
                 <SpecSection
                   title="Display"
@@ -264,7 +267,7 @@ export default function HandheldPage({ params }: Props) {
               <SourcesBlock handheld={h} />
             </div>
 
-            <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
+            <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
               <AmazonBox config={headline} productName={h.name} />
               <div className="rounded-xl border border-gray-800 bg-gray-900/50 p-4 text-sm">
                 <p className="font-semibold text-gray-200">Quick facts</p>
@@ -279,8 +282,11 @@ export default function HandheldPage({ params }: Props) {
                   <FactRow label="Verified" value={formatVerifiedDate(h.lastVerified)} />
                 </dl>
               </div>
+              <AdSlot id="handheld-rail" format="rail" slot="sidebar" minWidth={1024} sizes="d300x250" />
             </aside>
           </div>
+
+          <AdSlot id="handheld-bottom" format="feed" />
 
           {alternatives.length ? (
             <section className="mt-14">

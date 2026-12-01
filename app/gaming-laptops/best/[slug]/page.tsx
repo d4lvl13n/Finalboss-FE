@@ -7,6 +7,7 @@ import Link from 'next/link';
 
 import Header from '@/app/components/Header';
 import Footer from '@/app/components/Footer';
+import AdSlot from '@/app/components/Section/AdSlot';
 import { buildPageMetadata, absoluteUrl } from '@/app/lib/seo';
 import LaptopCard from '@/app/components/laptops/LaptopCard';
 import {
@@ -92,10 +93,23 @@ export default function CategoryPage({ params }: Props) {
           </header>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {families.map((f) => (
+            {families.slice(0, 8).map((f) => (
               <LaptopCard key={f.slug} family={f} />
             ))}
           </div>
+
+          {families.length > 8 && (
+            <>
+              <AdSlot id="laptops-best-mid" format="feed" />
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {families.slice(8).map((f) => (
+                  <LaptopCard key={f.slug} family={f} />
+                ))}
+              </div>
+            </>
+          )}
+
+          <AdSlot id="laptops-best-bottom" format="feed" />
 
           <OtherCategories currentSlug={cat.slug} />
         </div>

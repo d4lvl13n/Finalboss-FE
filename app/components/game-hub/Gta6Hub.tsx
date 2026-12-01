@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 
 import PostRow from '@/app/components/Section/PostRow';
+import AdSlot from '@/app/components/Section/AdSlot';
 import Gta6MapHubLink from '@/app/components/gta6-map/Gta6MapHubLink';
 import TrackViewContent from '@/app/components/TrackViewContent';
 import type { HubArticle } from '@/app/lib/game-hub/related-articles';
@@ -125,7 +126,9 @@ export default function Gta6Hub({ hub, articles, locale }: { hub: GameHub; artic
           </div>
         </header>
         <ArticleSection id={copy.walkthroughId} title={copy.walkthroughTitle} articles={walkthrough} more={copy.more} />
+        {walkthrough.length > 0 && otherGuides.length > 0 && <AdSlot id="gta6-hub-1" format="feed" />}
         <ArticleSection id="guides" title={copy.guides} articles={otherGuides} more={copy.more} />
+        {otherGuides.length > 0 && news.length > 0 && <AdSlot id="gta6-hub-2" format="feed" />}
         <ArticleSection id={copy.newsId} title={copy.newsTitle} articles={news} more={copy.more} />
       </div>
     </main>

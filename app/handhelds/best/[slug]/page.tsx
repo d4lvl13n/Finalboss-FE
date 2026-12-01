@@ -6,6 +6,7 @@ import Link from 'next/link';
 
 import Header from '@/app/components/Header';
 import Footer from '@/app/components/Footer';
+import AdSlot from '@/app/components/Section/AdSlot';
 import { buildPageMetadata, absoluteUrl } from '@/app/lib/seo';
 import HandheldCard from '@/app/components/handhelds/HandheldCard';
 import {
@@ -92,10 +93,23 @@ export default function CategoryPage({ params }: Props) {
           </header>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {items.map((h) => (
+            {items.slice(0, 8).map((h) => (
               <HandheldCard key={h.slug} handheld={h} />
             ))}
           </div>
+
+          {items.length > 8 && (
+            <>
+              <AdSlot id="handhelds-best-mid" format="feed" />
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {items.slice(8).map((h) => (
+                  <HandheldCard key={h.slug} handheld={h} />
+                ))}
+              </div>
+            </>
+          )}
+
+          <AdSlot id="handhelds-best-bottom" format="feed" />
 
           {others.length ? (
             <section className="mt-14 border-t border-gray-800 pt-8">

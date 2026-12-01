@@ -12,6 +12,7 @@ import { getBlueprint } from '@/app/lib/game-hub/blueprints';
 import { videoGameJsonLd, itemListJsonLd, breadcrumbJsonLd, faqJsonLd, graph } from '@/app/lib/jsonld';
 
 import TrackViewContent from '@/app/components/TrackViewContent';
+import AdSlot from '@/app/components/Section/AdSlot';
 import Gta6MapHubLink from '@/app/components/gta6-map/Gta6MapHubLink';
 import ArticleGridMore from '@/app/components/game-hub/ArticleGridMore';
 import GettingStarted from '@/app/components/game-hub/GettingStarted';
@@ -177,6 +178,7 @@ export default function GameplayHub({
               />
             </div>
           )}
+          <AdSlot id="hub-mid-1" format="feed" />
           {gp.teams.length > 0 && (
             <div id="teams" className="scroll-mt-28">
               <TeamsSection gameSlug={slug} teams={gp.teams} unitType={unitType} intro={intros.teams} />
@@ -222,6 +224,8 @@ export default function GameplayHub({
               <HubTimeline events={gp.timeline} intro={intros.updates} />
             </div>
           )}
+
+          <AdSlot id="hub-mid-2" format="feed" />
 
           {gp.faq.length > 0 && (
             <div id="faq" className="scroll-mt-28">
@@ -275,10 +279,13 @@ export default function GameplayHub({
           )}
 
           {readNext.length > 0 && (
-            <section id="read-next" className="scroll-mt-28">
-              <SectionHeading>Read next on FinalBoss</SectionHeading>
-              <ArticleGridMore articles={readNext} pageSize={6} />
-            </section>
+            <>
+              <AdSlot id="hub-bottom" format="feed" />
+              <section id="read-next" className="scroll-mt-28">
+                <SectionHeading>Read next on FinalBoss</SectionHeading>
+                <ArticleGridMore articles={readNext} pageSize={6} />
+              </section>
+            </>
           )}
         </div>
       </div>

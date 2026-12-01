@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import GameDatabaseSection from './components/GameDatabaseSection';
+import AdSlot from './components/Section/AdSlot';
 import { buildPageMetadata } from './lib/seo';
 import siteConfig from './lib/siteConfig';
 import { t } from './lib/i18n';
@@ -313,8 +314,13 @@ export default async function HomePage() {
                   <Link prefetch={false} href="/games" className="fb-btn">{t('boss.calendar')}</Link>
                 </div>
               )}
+              <div className="fb-aside-sticky">
+                <AdSlot id="home-rail-sticky" format="rail" slot="sidebar" minWidth={1024} sizes="d300x600,d300x250" />
+              </div>
             </aside>
           </div>
+
+          <AdSlot id="home-band-1" format="feed" />
 
           {data.reviews.length > 0 && (
             <Band id="reviews" title={t('nav.reviews')} href="/reviews">
@@ -327,6 +333,8 @@ export default async function HomePage() {
               {data.guides.slice(0, 4).map((post) => <Tile key={post.id} post={post} />)}
             </Band>
           )}
+
+          <AdSlot id="home-band-2" format="feed" />
 
           {data.videos.length > 0 && (
             <Band id="videos" title={t('nav.videos')} href="/videos">
@@ -347,6 +355,8 @@ export default async function HomePage() {
               {data.techArticles.slice(0, 4).map((post) => <Tile key={post.id} post={post} />)}
             </Band>
           )}
+
+          <AdSlot id="home-band-3" format="feed" />
         </div>
 
         <GameDatabaseSection />

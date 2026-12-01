@@ -8,6 +8,7 @@ import ResponsiveArticleGrid from './ResponsiveArticleGrid';
 import { t } from '../lib/i18n';
 import { formatDateLong } from '../utils/formatDate';
 import TrackViewContent from './TrackViewContent';
+import AdSlot from './Section/AdSlot';
 import GameArticles from './GameArticles';
 import YouTubeFacade from './YouTubeFacade';
 
@@ -150,6 +151,8 @@ export function GameDetails({
           </div>
         )}
 
+        <AdSlot id="game-details-1" format="feed" />
+
         {(game.genres?.length ||
           game.themes?.length ||
           game.game_modes?.length ||
@@ -246,6 +249,8 @@ export function GameDetails({
               </div>
             </div>
           )}
+
+          <AdSlot id="game-details-2" format="feed" />
 
           {/* Game Search Section */}
           <div className="mt-12 bg-gray-800 rounded-lg p-6">
