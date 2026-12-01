@@ -9,14 +9,20 @@ import { gta6MapDataPath } from '@/app/lib/gta6-map-paths';
 import LeonidaMap, { type LeonidaMapHandle } from './LeonidaMap';
 import MapDetails, { type DetailsProps } from './MapDetails';
 import MapRail, { MapPanel, type PanelName } from './MapRail';
-import { MapDrawer, type MenuProps } from './MapSidebar';
+import { MapDesktopSidebar, MapDrawer, type MenuProps } from './MapSidebar';
 import type { Gestures } from './map-engine';
-import { areaWalk, categories, categoryIcons, groupAreas, isArea, isExact, markerId, noFilters, pinWalk, progressKey, searchable, type Filters, type MapArea } from './shared';
+import {
+  areaWalk, categories, categoryIcons, fill, groupAreas, isArea, isExact, markerId, noFilters,
+  parseProgressBackup, pinWalk, progressKey, searchable, serializeProgressBackup,
+  type Filters, type MapArea, type QuickRegion,
+} from './shared';
 import styles from './gta6-map.module.css';
 
 const noInsets = { top: 0, right: 0, bottom: 0, left: 0 };
-/** Below this width the icon rail becomes a drawer and details a bottom sheet. */
+/** Below this width the desktop sidebar/rail becomes a drawer and details a bottom sheet. */
 const narrowQuery = '(max-width: 899px)';
+/** At or above this width the full labelled sidebar opens by default. */
+const wideQuery = '(min-width: 1100px)';
 const touchQuery = '(pointer: coarse)';
 /** The sticky banner the ad network pins to the bottom of the screen. */
 const stickyAds = '.adhesion_wrapper, #adhesion_mobile_wrapper, #adhesion_tablet_wrapper, #adhesion_desktop_wrapper';
@@ -24,8 +30,8 @@ const stickyAds = '.adhesion_wrapper, #adhesion_mobile_wrapper, #adhesion_tablet
 /** A tap on the map keeps the view; any other choice travels to the place. */
 type Selection = { id: string; travel: boolean; request: number };
 
-function useMediaQuery(query: string) {
-  const [matches, setMatches] = useState(false);
+function useMediaQuery(query: string, fallback = false) {
+  const [matches, setMatches] = useState(fallback);
   useEffect(() => {
     const media = window.matchMedia(query);
     const sync = () => setMatches(media.matches);
@@ -34,6 +40,12 @@ function useMediaQuery(query: string) {
     return () => media.removeEventListener('change', sync);
   }, [query]);
   return matches;
+}
+
+function isTypingTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
 }
 
 /** Marks our own history entry, so the Back button closes the full screen map. */
@@ -59,14 +71,20 @@ export default function MapApp({
   const [selection, setSelection] = useState<Selection>();
   const [found, setFound] = useState<Set<string>>(() => new Set());
   const [appMode, setAppMode] = useState(false);
+  const [sidebarPref, setSidebarPref] = useState<boolean | null>(null);
   const [panel, setPanel] = useState<PanelName>();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [wheelActive, setWheelActive] = useState(false);
   const [wheelHint, setWheelHint] = useState(false);
   const [zoomState, setZoomState] = useState({ canZoomIn: true, canZoomOut: true });
   const [copyStatus, setCopyStatus] = useState('');
+  const [backupStatus, setBackupStatus] = useState('');
+  const [activeQuickRegion, setActiveQuickRegion] = useState<string>();
   const narrow = useMediaQuery(narrowQuery);
+  const wide = useMediaQuery(wideQuery, true);
   const touch = useMediaQuery(touchQuery);
+  const sidebarOpen = !narrow && (sidebarPref ?? wide);
+
   const map = useRef<LeonidaMapHandle>(null);
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -285,6 +303,7 @@ export default function MapApp({
     // Moving the map follows deliberate choices, not each letter typed.
     pendingView.current = change.region !== undefined ? (change.region === 'all' ? 'all' : 'region')
       : change.query === undefined ? 'reveal' : undefined;
+    if (change.region !== undefined) setActiveQuickRegion(undefined);
     setFilters(next);
     setCopyStatus('');
     if (selected && !matches(selected, next, found)) clearSelection();
@@ -307,6 +326,12 @@ export default function MapApp({
     pendingView.current = undefined;
     setFilters(noFilters);
     setShowAreas(true);
+    setActiveQuickRegion(undefined);
+  }
+
+  function jumpToRegion(region: QuickRegion) {
+    setActiveQuickRegion(region.id);
+    map.current?.jumpToBounds(region.bounds);
   }
 
   function selectArea(area: MapArea) {
@@ -326,16 +351,43 @@ export default function MapApp({
     return undefined;
   }
 
-  function toggleFound(id: string) {
-    const next = new Set(found);
-    if (!next.delete(id)) next.add(id);
+  function persistFound(next: Set<string>) {
     setFound(next);
-    setCopyStatus('');
     try {
       window.localStorage.setItem(progressKey, JSON.stringify(Array.from(next)));
     } catch {
       // Keep this visit's progress when persistent storage is unavailable.
     }
+  }
+
+  function toggleFound(id: string) {
+    const next = new Set(found);
+    if (!next.delete(id)) next.add(id);
+    persistFound(next);
+    setCopyStatus('');
+  }
+
+  function exportProgress() {
+    const json = serializeProgressBackup(found);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'finalboss-gta6-map-progress.json';
+    link.click();
+    URL.revokeObjectURL(url);
+    setBackupStatus(t.exported);
+  }
+
+  function importProgress(raw: string) {
+    const validIds = locations ? new Set(locations.map(item => item.id)) : undefined;
+    const parsed = parseProgressBackup(raw, validIds);
+    if (!parsed) {
+      setBackupStatus(t.importError);
+      return;
+    }
+    persistFound(new Set(parsed));
+    setBackupStatus(fill(t.importSuccess, { count: parsed.length }));
   }
 
   async function copyLocation(id: string) {
@@ -348,33 +400,62 @@ export default function MapApp({
     }
   }
 
-  // Escape closes the top layer. Listening on the window also covers the moment
-  // after a button has removed itself and taken the focus with it.
-  const dismiss = useRef<() => boolean>(() => false);
-  dismiss.current = () => {
-    if (drawerOpen) setDrawerOpen(false);
-    else if (selection) clearSelection();
-    else if (panel) setPanel(undefined);
-    else if (appMode) exitApp();
-    else return false;
-    return true;
+  const previous = neighbour(-1);
+  const next = neighbour(1);
+
+  // Keyboard shortcuts: / search, ← → step between places, F toggle found, Esc dismiss.
+  const shortcuts = useRef<(event: KeyboardEvent) => void>(() => {});
+  shortcuts.current = event => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key === 'Escape') {
+      const from = event.target as Node;
+      if (from !== document.body && !root.current?.contains(from)) return;
+      if (drawerOpen) setDrawerOpen(false);
+      else if (selection) clearSelection();
+      else if (panel) setPanel(undefined);
+      else if (appMode) exitApp();
+      else return;
+      event.preventDefault();
+      return;
+    }
+    if (isTypingTarget(event.target)) return;
+    if (event.key === '/') {
+      event.preventDefault();
+      if (narrow) {
+        if (!appMode) enterApp(true);
+        else setDrawerOpen(true);
+        window.setTimeout(() => searchInput.current?.focus(), 60);
+      } else if (sidebarOpen) {
+        if (selection) clearSelection();
+        window.setTimeout(() => searchInput.current?.focus({ preventScroll: true }), 20);
+      } else {
+        if (selection) clearSelection();
+        setPanel('search');
+      }
+      return;
+    }
+    if (!selected) return;
+    if (event.key === 'ArrowLeft' && previous) {
+      event.preventDefault();
+      open(previous, true);
+    } else if (event.key === 'ArrowRight' && next) {
+      event.preventDefault();
+      open(next, true);
+    } else if (event.key === 'f' || event.key === 'F') {
+      event.preventDefault();
+      toggleFound(selected.id);
+    }
   };
   useEffect(() => {
-    function onKey(event: KeyboardEvent) {
-      if (event.key !== 'Escape' || event.defaultPrevented) return;
-      const from = event.target as Node;
-      // Leave Escape alone when it belongs to something else on the page.
-      if (from !== document.body && !root.current?.contains(from)) return;
-      if (dismiss.current()) event.preventDefault();
-    }
+    const onKey = (event: KeyboardEvent) => shortcuts.current(event);
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
   // Opening the search panel puts the cursor in it.
   useEffect(() => {
-    if (panel === 'search' && !narrow) searchInput.current?.focus({ preventScroll: true });
-  }, [panel, narrow]);
+    if (panel === 'search' && !narrow && !sidebarOpen) searchInput.current?.focus({ preventScroll: true });
+  }, [panel, narrow, sidebarOpen]);
 
   function togglePanel(name: PanelName) {
     // An open place gives way to the panel just asked for.
@@ -389,7 +470,7 @@ export default function MapApp({
     hintTimer.current = window.setTimeout(() => setWheelHint(false), 1600);
   }
 
-  /** How much of the map is covered by a panel or sheet. */
+  /** How much of the map is covered by a floating flyout or mobile sheet. */
   function sheetInsets() {
     const flyout = root.current?.querySelector<HTMLElement>(`.${styles.flyout}`);
     if (flyout?.offsetWidth) return { ...noInsets, left: flyout.offsetWidth };
@@ -402,8 +483,6 @@ export default function MapApp({
       : { ...noInsets, bottom: sheet.offsetHeight };
   }
 
-  const previous = neighbour(-1);
-  const next = neighbour(1);
   const details: DetailsProps | undefined = selected && {
     locale,
     item: selected,
@@ -425,16 +504,64 @@ export default function MapApp({
     found,
     total,
     showAreas,
+    activeQuickRegion,
+    backupStatus,
     onChange: changeFilters,
     onToggleCategory: toggleCategory,
     onShowAreas: changeAreas,
     onSelect: item => open(item, true),
+    onJumpRegion: jumpToRegion,
+    onExportProgress: exportProgress,
+    onImportProgress: importProgress,
     onReset: resetFilters,
   };
-  const flyout = !narrow && (details || panel);
+
+  const flyout = !narrow && !sidebarOpen && (details || panel);
+  const foundPercent = total > 0 ? Math.min(100, Math.round((found.size / total) * 100)) : 0;
+
+  // Removable chips for active filters so the visitor always knows why pins are filtered.
+  const chips: { key: string; label: string; category?: MapCategory; onRemove: () => void }[] = [
+    ...filters.categories.map(cat => ({
+      key: `cat-${cat}`,
+      label: t.categories[cat],
+      category: cat,
+      onRemove: () => toggleCategory(cat),
+    })),
+    ...(filters.query.trim() ? [{
+      key: 'query',
+      label: `“${filters.query.trim()}”`,
+      onRemove: () => changeFilters({ query: '' }),
+    }] : []),
+    ...(filters.region !== 'all' ? [{
+      key: 'region',
+      label: filters.region,
+      onRemove: () => changeFilters({ region: 'all' }),
+    }] : []),
+    ...(filters.collection !== 'all' && filters.categories.includes('cards') ? [{
+      key: 'collection',
+      label: filters.collection,
+      category: 'cards' as MapCategory,
+      onRemove: () => changeFilters({ collection: 'all' }),
+    }] : []),
+    ...(filters.guide ? [{
+      key: 'guide',
+      label: t.guideFilter,
+      onRemove: () => changeFilters({ guide: undefined }),
+    }] : []),
+    ...(filters.onlyMissing ? [{
+      key: 'missing',
+      label: t.remaining,
+      onRemove: () => changeFilters({ onlyMissing: false }),
+    }] : []),
+    ...(!showAreas ? [{
+      key: 'areas',
+      label: t.hideAreasChip,
+      onRemove: () => changeAreas(true),
+    }] : []),
+  ];
 
   return (
-    <div ref={root} className={styles.app} data-app={appMode} data-panel={Boolean(flyout)}
+    <div ref={root} className={styles.app} data-app={appMode} data-sidebar={sidebarOpen} data-panel={Boolean(flyout)}
       data-drawer={drawerOpen ? 'open' : 'closed'}>
       {/* Shown on phones while the map is full screen. */}
       <div className={styles.topbar}>
@@ -456,8 +583,17 @@ export default function MapApp({
           </div>
           {drawerOpen && <button type="button" className={styles.scrim} aria-label={t.closeMenu} onClick={() => setDrawerOpen(false)} />}
         </>
+      ) : sidebarOpen ? (
+        <div className={`${styles.desktopSidebar} ${styles.scripted}`} role="complementary" aria-label={t.menu}>
+          {details ? (
+            <MapDetails variant="panel" backLabel={t.backToMenu} {...details} />
+          ) : (
+            <MapDesktopSidebar ref={searchInput} {...menu} onCollapse={() => { setPanel(undefined); setSidebarPref(false); }} />
+          )}
+        </div>
       ) : (
-        <MapRail {...menu} panel={details ? undefined : panel} onTogglePanel={togglePanel} className={styles.scripted} />
+        <MapRail {...menu} panel={details ? undefined : panel} onTogglePanel={togglePanel}
+          onExpandSidebar={() => { setPanel(undefined); setSidebarPref(true); }} className={styles.scripted} />
       )}
       {flyout && (
         <div className={styles.flyout} role="complementary" aria-label={t.menu}>
@@ -481,7 +617,7 @@ export default function MapApp({
             onSelectArea={selectArea}
             onBackground={() => {
               if (selection) clearSelection();
-              else setPanel(undefined);
+              else if (!sidebarOpen) setPanel(undefined);
             }}
             onZoom={setZoomState}
             onReady={() => setMapReady(true)}
@@ -500,16 +636,35 @@ export default function MapApp({
               {!appMode && (
                 <button type="button" className={styles.tip} aria-label={t.openApp} data-tip={t.openApp} onClick={() => enterApp()}><Maximize2 size={17} aria-hidden="true" /></button>
               )}
-              <button type="button" className={styles.tip} aria-label={t.overview} data-tip={t.overview} onClick={() => map.current?.showAll()}><MapIcon size={17} aria-hidden="true" /></button>
-              <button type="button" className={styles.tip} aria-label={t.fit} data-tip={t.fit} onClick={() => map.current?.showKeys()}><TreePalm size={17} aria-hidden="true" /></button>
+              <button type="button" className={styles.tip} aria-label={t.overview} data-tip={t.overview} onClick={() => { setActiveQuickRegion(undefined); map.current?.showAll(); }}><MapIcon size={17} aria-hidden="true" /></button>
+              <button type="button" className={styles.tip} aria-label={t.fit} data-tip={t.fit} onClick={() => { setActiveQuickRegion('keys'); map.current?.showKeys(); }}><TreePalm size={17} aria-hidden="true" /></button>
               <button type="button" className={styles.tip} aria-label={t.plus} data-tip={t.plus} disabled={!zoomState.canZoomIn} onClick={() => map.current?.zoomIn()}><Plus size={18} aria-hidden="true" /></button>
               <button type="button" className={styles.tip} aria-label={t.minus} data-tip={t.minus} disabled={!zoomState.canZoomOut} onClick={() => map.current?.zoomOut()}><Minus size={18} aria-hidden="true" /></button>
               <button type="button" className={`${styles.tip} ${styles.counter}`} aria-pressed={filters.onlyMissing} data-tip={t.foundToggle}
                 onClick={() => changeFilters({ onlyMissing: !filters.onlyMissing })}>
                 {filters.onlyMissing ? <EyeOff size={15} aria-hidden="true" /> : <Check size={15} aria-hidden="true" />}
                 <span aria-live="polite">{found.size} / {total} <span className="sr-only">{t.found}</span></span>
+                <span className={styles.counterTrack} aria-hidden="true"><span style={{ width: `${foundPercent}%` }} /></span>
               </button>
             </div>
+
+            {chips.length > 0 && (!narrow || appMode) && (
+              <div className={styles.chips} role="region" aria-label={t.activeFilters}>
+                {chips.map(chip => (
+                  <button key={chip.key} type="button" className={`${styles.chip} ${chip.category ? styles[chip.category] : ''}`}
+                    onClick={chip.onRemove}>
+                    <span>{chip.label}</span>
+                    <X size={13} aria-hidden="true" />
+                  </button>
+                ))}
+                {chips.length > 1 && (
+                  <button type="button" className={`${styles.chip} ${styles.chipClear}`} onClick={resetFilters}>
+                    {t.clearAll}
+                  </button>
+                )}
+              </div>
+            )}
+
             {appMode && (
               <button type="button" className={styles.appButton} onClick={exitApp}>
                 <X size={17} aria-hidden="true" /> <span>{t.closeApp}</span>
@@ -517,8 +672,8 @@ export default function MapApp({
             )}
           </>
         )}
-        {/* On touch screens the page keeps scrolling over the map until it is opened. */}
-        {!appMode && touch && (
+        {/* On phones, keep the preview clean and open straight into full screen. */}
+        {!appMode && (touch || narrow) && (
           <button type="button" className={styles.explore} onClick={() => enterApp()}
             onTouchStart={event => { if (event.touches.length > 1) enterApp(); }}>
             <span><Maximize2 size={17} aria-hidden="true" /> {t.explore}</span>
@@ -528,20 +683,22 @@ export default function MapApp({
         {details && narrow && appMode && <MapDetails variant="sheet" {...details} />}
       </div>
 
-      {/* Phone shortcuts under the map preview. */}
-      <div className={`${styles.quickbar} ${styles.scripted}`}>
-        <button type="button" onClick={() => enterApp(true)}>
-          <SlidersHorizontal size={16} aria-hidden="true" /> {t.allFilters}
-        </button>
-        {categories.map(key => {
-          const Icon = categoryIcons[key];
-          return (
-            <button key={key} type="button" className={styles[key]} aria-pressed={filters.categories.includes(key)}
-              onClick={() => { toggleCategory(key); enterApp(); }}>
-              <Icon size={16} aria-hidden="true" /> {t.categories[key]} <small>{categoryCounts[key]}</small>
-            </button>
-          );
-        })}
+      {/* Phone shortcuts under the map preview, with a right fade indicating scroll. */}
+      <div className={`${styles.quickbarWrap} ${styles.scripted}`}>
+        <div className={styles.quickbar}>
+          <button type="button" onClick={() => enterApp(true)}>
+            <SlidersHorizontal size={16} aria-hidden="true" /> {t.allFilters}
+          </button>
+          {categories.map(key => {
+            const Icon = categoryIcons[key];
+            return (
+              <button key={key} type="button" className={styles[key]} aria-pressed={filters.categories.includes(key)}
+                onClick={() => { toggleCategory(key); enterApp(); }}>
+                <Icon size={16} aria-hidden="true" /> {t.categories[key]} <small>{categoryCounts[key]}</small>
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

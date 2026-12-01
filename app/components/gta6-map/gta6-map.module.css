@@ -22,9 +22,9 @@
 .crumbs ol {
   display: flex;
   flex-wrap: wrap;
-  padding-top: 12px;
+  padding-top: 8px;
   color: var(--fog);
-  font-size: 13px;
+  font-size: 12.5px;
 }
 
 .crumbs li + li::before {
@@ -37,27 +37,40 @@
 }
 
 .heading {
-  padding: 6px 0 12px;
+  padding: 4px 0 9px;
+}
+
+.headingTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
 }
 
 .heading h1 {
-  font: 400 clamp(22px, 2.8vw, 34px)/1.15 var(--font-display), sans-serif;
+  font: 400 clamp(21px, 2.4vw, 30px)/1.12 var(--font-display), sans-serif;
   text-wrap: balance;
 }
 
-.heading p {
-  margin-top: 4px;
-  color: var(--fog);
-  font-size: 15px;
-  line-height: 1.45;
-}
-
-.heading time {
+.updatedBadge {
   display: inline-block;
-  font-size: 13px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  background: var(--pit);
+  color: var(--fog);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-/* ---------- the map application: icon rail and map side by side ---------- */
+.heading p {
+  margin-top: 3px;
+  color: var(--fog);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* ---------- the map application: sidebar/rail and map side by side ---------- */
 
 .app {
   position: relative;
@@ -65,10 +78,16 @@
   grid-template-columns: 60px minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   /* Whole on screen, with room for the sticky banner under it. */
-  height: clamp(440px, calc(100svh - 270px), 900px);
+  height: clamp(490px, calc(100svh - 210px), 940px);
   scroll-margin-top: calc(var(--top-h) + 8px);
   border: 1px solid var(--line);
   background: var(--pit);
+}
+
+@media (min-width: 900px) {
+  .app[data-sidebar="true"] {
+    grid-template-columns: 276px minmax(0, 1fr);
+  }
 }
 
 .app button,
@@ -257,7 +276,7 @@
 
 /* ---------- menu contents (panel and phone drawer) ---------- */
 
-/* The phone drawer; large screens use the icon rail instead. */
+/* The phone drawer; large screens use desktopSidebar or iconRail instead. */
 .sidebar {
   display: none;
   flex-direction: column;
@@ -265,6 +284,144 @@
   min-height: 0;
   border-right: 1px solid var(--line);
   background: var(--pit);
+}
+
+.desktopSidebar {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+  background: var(--pit);
+  z-index: 4;
+}
+
+.desktopSidebar .sidebarHead .tip::after {
+  top: calc(100% + 6px);
+  right: 0;
+  left: auto;
+}
+
+.app .desktopSidebar .categoryList button {
+  min-height: 33px;
+  padding: 4px 9px;
+  font-size: 13.5px;
+}
+
+.catHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.app button.textReset {
+  min-height: 26px;
+  padding: 2px 7px;
+  border: 0;
+  background: transparent;
+  color: var(--gold);
+  font-size: 12px;
+}
+
+.app button.textReset:hover {
+  text-decoration: underline;
+}
+
+.quickBlock {
+  display: grid;
+  gap: 6px;
+}
+
+.quickBlock .menuTitle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.quickRegions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.app .quickRegions button {
+  min-height: 32px;
+  padding: 4px 7px;
+  font-size: 12px;
+  font-weight: 700;
+  justify-content: flex-start;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.moreDetails {
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.moreDetails summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 34px;
+  color: var(--bone);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.moreDetails summary::-webkit-details-marker {
+  display: none;
+}
+
+.moreDetails[open] summary svg {
+  rotate: 180deg;
+}
+
+.moreBody {
+  display: grid;
+  gap: 9px;
+  padding-top: 8px;
+}
+
+.backup {
+  display: grid;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.backupRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.app .backupRow button {
+  min-height: 34px;
+  padding: 4px 8px;
+  font-size: 12.5px;
+}
+
+.resultsSection {
+  display: grid;
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.shortcuts {
+  color: var(--fog);
+  font-size: 11.5px;
+  line-height: 1.45;
+  opacity: .85;
 }
 
 .sidebarHead {
@@ -499,7 +656,8 @@
 
 .legend li .legendArea {
   border-style: dashed;
-  border-radius: 4px;
+  border-radius: 999px;
+  font-size: 12px;
 }
 
 /* ---------- one place ---------- */
@@ -619,14 +777,125 @@
   line-height: 1.45;
 }
 
+.app button.previewButton {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 0;
+  margin-top: 10px;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--pit);
+  cursor: zoom-in;
+  overflow: hidden;
+}
+
+.app button.previewButton:hover {
+  border-color: var(--gold);
+}
+
 .preview {
+  display: block;
   width: 100%;
   height: auto;
   max-height: 240px;
-  margin-top: 10px;
-  border: 1px solid var(--line);
   background: var(--pit);
   object-fit: contain;
+}
+
+.previewZoom {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  background: rgba(14, 10, 28, .82);
+  color: var(--bone);
+}
+
+.app button.previewButton:hover .previewZoom {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.reportLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  color: var(--fog);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.reportLink:hover {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(8, 6, 18, .88);
+  backdrop-filter: blur(4px);
+}
+
+.lightboxCard {
+  display: flex;
+  flex-direction: column;
+  max-width: min(1120px, 100%);
+  max-height: 92vh;
+  border: 1px solid var(--line);
+  background: var(--night);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .7);
+}
+
+.lightboxBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--pit);
+  color: var(--bone);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.lightboxClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 38px;
+  height: 38px;
+  border: 1px solid var(--line);
+  background: var(--night);
+  color: var(--bone);
+  cursor: pointer;
+}
+
+.lightboxClose:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.lightboxImage {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: calc(92vh - 60px);
+  object-fit: contain;
+  background: #090714;
 }
 
 .links {
@@ -667,7 +936,7 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  background: #15112b;
+  background: #05adc8;
 }
 
 .canvas,
@@ -680,17 +949,104 @@
 
 .staticMap {
   object-fit: contain;
+  clip-path: inset(2.7% 3.7% 2.7% 3.7%);
 }
 
 .canvas:global(.leaflet-container) {
-  background: #15112b;
+  background: #05adc8;
   font-family: inherit;
 }
 
-.canvas :global(.leaflet-control-attribution) {
-  background: #0e0a1cc7;
+.canvas:global(.leaflet-container) :global(.leaflet-control-attribution) {
+  padding: 2px 7px;
+  background: rgba(14, 10, 28, .76);
   color: var(--fog);
   font-size: 10px;
+  border-top-left-radius: 4px;
+}
+
+.canvas:global(.leaflet-container) :global(.leaflet-control-attribution) a {
+  color: var(--bone);
+}
+
+/* Rich hover tooltip on desktop pins and search areas. */
+:global(.leaflet-tooltip).pinTooltip {
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(14, 10, 28, .96);
+  color: var(--bone);
+  box-shadow: 0 8px 24px rgba(5, 3, 14, .65);
+}
+
+:global(.leaflet-tooltip-top).pinTooltip::before {
+  border-top-color: rgba(14, 10, 28, .96);
+}
+
+.tipCard {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 260px;
+  padding: 6px 9px 6px 7px;
+}
+
+.tipThumb {
+  flex-shrink: 0;
+  width: 76px;
+  height: 44px;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  object-fit: cover;
+  background: var(--pit);
+}
+
+.tipBody {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tipBody strong {
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: normal;
+  color: var(--bone);
+}
+
+.tipMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--fog);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tipMeta i {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pin, var(--gold));
+}
+
+.tipFound {
+  color: var(--win);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.areaTip {
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--bone);
+  white-space: nowrap;
 }
 
 /* Markers are created by Leaflet. This is the 44px touch target around each. */
@@ -740,14 +1096,14 @@
 .cluster {
   width: 40px;
   height: 40px;
-  border: 3px solid var(--gold);
-  color: var(--gold);
+  border: 3px solid var(--pin, var(--gold));
+  color: var(--pin, var(--gold));
   font-size: 15px;
   font-weight: 800;
 }
 
 .hit:hover .cluster {
-  background: var(--gold);
+  background: var(--pin, var(--gold));
   color: var(--ink);
 }
 
@@ -755,20 +1111,25 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  min-width: 44px;
+  gap: 4px;
+  min-width: 46px;
   height: 30px;
-  padding: 0 7px;
+  padding: 0 8px;
   border: 2px dashed var(--bone);
-  border-radius: 7px;
-  background: #0e0a1ce0;
+  border-radius: 999px;
+  background: rgba(14, 10, 28, .88);
   color: var(--bone);
   font-size: 13px;
-  box-shadow: 0 3px 9px #0a071a73;
+  box-shadow: 0 3px 10px rgba(8, 5, 22, .55);
+}
+
+.area svg {
+  flex-shrink: 0;
+  opacity: .9;
 }
 
 .area b {
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
 .hit:hover .area,
@@ -798,14 +1159,73 @@
 }
 
 .app .tools button.counter {
+  gap: 7px;
   padding: 0 10px;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-/* The panel opens over the left of the map: the buttons move beside it. */
-.app[data-panel="true"] .tools {
+.counterTrack {
+  display: inline-block;
+  width: 34px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.counterTrack > span {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+}
+
+/* Active filter chips bar floating neatly below the toolbar. */
+.chips {
+  position: absolute;
+  z-index: 999;
+  top: 58px;
+  left: 10px;
+  right: 120px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  pointer-events: none;
+}
+
+.app .chips button.chip {
+  pointer-events: auto;
+  min-height: 28px;
+  padding: 3px 8px 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--pin, var(--gold));
+  background: rgba(14, 10, 28, .9);
+  color: var(--pin, var(--bone));
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 2px 10px rgba(8, 5, 22, .45);
+}
+
+.app .chips button.chip:hover {
+  background: var(--pin, var(--gold));
+  color: var(--ink);
+}
+
+.app .chips button.chipClear {
+  border-color: var(--line);
+  color: var(--fog);
+}
+
+.app .chips button.chipClear:hover {
+  border-color: var(--bone);
+  background: var(--pit);
+  color: var(--bone);
+}
+
+/* The panel opens over the left of the map: the buttons and chips move beside it. */
+.app[data-panel="true"] .tools,
+.app[data-panel="true"] .chips {
   left: min(330px, calc(100% - 270px));
 }
 
@@ -884,7 +1304,7 @@
 }
 
 .topbar,
-.quickbar {
+.quickbarWrap {
   display: none;
 }
 
@@ -1238,6 +1658,7 @@
   }
 
   .iconRail,
+  .desktopSidebar,
   .flyout {
     display: none;
   }
@@ -1255,6 +1676,13 @@
     flex-direction: column;
   }
 
+  .chips,
+  .app[data-panel="true"] .chips {
+    top: 8px;
+    left: 8px;
+    right: 60px;
+  }
+
   .app .tools button {
     width: 42px;
     min-height: 40px;
@@ -1266,11 +1694,27 @@
     display: none;
   }
 
+  .quickbarWrap {
+    display: block;
+    position: relative;
+  }
+
+  .quickbarWrap::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 34px;
+    pointer-events: none;
+    background: linear-gradient(to left, var(--night) 15%, transparent);
+  }
+
   .quickbar {
     display: flex;
     gap: 6px;
     overflow-x: auto;
-    padding: 8px 0 2px;
+    padding: 8px 28px 2px 0;
     scrollbar-width: none;
   }
 
@@ -1324,7 +1768,7 @@
     border: 0;
   }
 
-  .app[data-app="true"] .quickbar,
+  .app[data-app="true"] .quickbarWrap,
   .app[data-app="true"] .appButton {
     display: none;
   }

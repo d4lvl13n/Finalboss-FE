@@ -8,6 +8,47 @@ export const categories = Object.keys(categoryIcons) as MapCategory[];
 export const markerId = (id: string) => `pin-${id}`;
 export const progressKey = 'finalboss:gta6-map-found:v1';
 
+export type QuickRegion = {
+  id: string;
+  label: string;
+  bounds: [MapPoint, MapPoint];
+};
+
+/** Major Leonida macro-regions for one-click camera jumps without hiding nearby pins. */
+export const quickRegions: QuickRegion[] = [
+  { id: 'keys', label: 'Leonida Keys', bounds: [[18, 76], [68, 92]] },
+  { id: 'vice-city', label: 'Vice City', bounds: [[54, 42], [90, 60]] },
+  { id: 'port-gellhorn', label: 'Port Gellhorn', bounds: [[15, 25], [45, 47]] },
+  { id: 'grassrivers', label: 'Grassrivers', bounds: [[27, 55], [64, 75]] },
+  { id: 'ambrosia', label: 'Ambrosia', bounds: [[44, 27], [69, 44]] },
+  { id: 'mount-kalaga', label: 'Mount Kalaga', bounds: [[28, 10], [72, 29]] },
+];
+
+export function serializeProgressBackup(found: Set<string>) {
+  return JSON.stringify({
+    app: 'finalboss-gta6-map',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    found: Array.from(found).sort(),
+  }, null, 2);
+}
+
+export function parseProgressBackup(raw: string, validIds?: ReadonlySet<string>): string[] | null {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    const list = Array.isArray(parsed)
+      ? parsed
+      : parsed && typeof parsed === 'object' && Array.isArray((parsed as { found?: unknown }).found)
+        ? (parsed as { found: unknown[] }).found
+        : null;
+    if (!list) return null;
+    const ids = list.filter((id): id is string => typeof id === 'string');
+    return validIds ? ids.filter(id => validIds.has(id)) : ids;
+  } catch {
+    return null;
+  }
+}
+
 export type Filters = {
   /** Empty means every category. */
   categories: MapCategory[];

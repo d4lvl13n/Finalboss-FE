@@ -3,7 +3,7 @@
 import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 
-import { Check } from 'lucide-react';
+import { Check, Crosshair } from 'lucide-react';
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 
 import type { Gestures, MapContent, MapEngine, MapOptions } from './map-engine';
@@ -78,6 +78,7 @@ const LeonidaMap = forwardRef<LeonidaMapHandle, Props>(function LeonidaMap(props
     keepVisible: item => engine.current?.keepVisible(item),
     frame: points => engine.current?.frame(points),
     frameIfHidden: points => engine.current?.frameIfHidden(points),
+    jumpToBounds: bounds => engine.current?.jumpToBounds(bounds),
     zoomIn: () => engine.current?.zoomIn(),
     zoomOut: () => engine.current?.zoomOut(),
     showAll: () => engine.current?.showAll(),
@@ -93,6 +94,7 @@ const LeonidaMap = forwardRef<LeonidaMapHandle, Props>(function LeonidaMap(props
           return <span key={category} data-icon={category}><Icon size={17} /></span>;
         })}
         <span data-icon="found"><Check size={17} /></span>
+        <span data-icon="area"><Crosshair size={13} /></span>
       </div>
     </>
   );

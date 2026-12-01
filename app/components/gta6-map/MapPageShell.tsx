@@ -77,8 +77,11 @@ export default function MapPageShell({ category }: { category?: MapPageCategory 
               </ol>
             </nav>
             <header className={styles.heading}>
-              <h1>{page.heading}</h1>
-              <p>{page.intro} <time dateTime={gta6MapUpdated}>{copy.updated(updated)}</time></p>
+              <div className={styles.headingTop}>
+                <h1>{page.heading}</h1>
+                <time className={styles.updatedBadge} dateTime={gta6MapUpdated}>{copy.updated(updated)}</time>
+              </div>
+              <p>{page.intro}</p>
             </header>
             <MapApp locale={locale} total={stats.total} regions={stats.regions} initialCategory={category}
               categoryCounts={Object.fromEntries(categories.map(key => [key, stats.byCategory[key].total])) as Record<typeof categories[number], number>} />

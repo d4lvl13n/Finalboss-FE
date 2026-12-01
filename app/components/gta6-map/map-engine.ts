@@ -1,7 +1,7 @@
 // Everything that talks to Leaflet. Loaded in the browser only.
 import type * as Leaflet from 'leaflet';
 
-import { leonidaMap, type LocalizedMapLocation, type MapPoint } from '@/app/lib/gta6-map';
+import { leonidaMap, type LocalizedMapLocation, type MapCategory, type MapPoint } from '@/app/lib/gta6-map';
 import { fill, isArea, type MapArea } from './shared';
 import styles from './gta6-map.module.css';
 
@@ -20,8 +20,16 @@ export type MapContent = {
 
 export type MapOptions = {
   icons: Record<string, string>;
-  labels: { group: string; area: string; areaGroup: string; approximate: string; found: string };
-  /** Space covered by the location sheet, so the selected place stays visible. */
+  labels: {
+    group: string;
+    area: string;
+    areaGroup: string;
+    approximate: string;
+    found: string;
+    searchAreaTag: string;
+    categories: Record<MapCategory, string>;
+  };
+  /** Space covered by the location sheet or sidebar, so the selected place stays visible. */
   insets: () => Insets;
   onSelect: (id: string) => void;
   onSelectArea: (area: MapArea) => void;
@@ -31,11 +39,16 @@ export type MapOptions = {
 
 const PIN_RADIUS = 46;
 const AREA_RADIUS = 84;
+const OCEAN_PANE = 'ocean-mask';
 const AREA_PANE = 'search-areas';
 const MIN_ZOOM = -1;
 const keysCenter: MapPoint = [42.5, 83.8];
-// Bottom of the drawn map, above the poster's white border (percent of height).
-const frameBottom = 97.4;
+// Inner ocean bounds of Rockstar's 5775x7900 printable poster, cropping the white print border.
+const FRAME_LEFT = 3.58;
+const FRAME_RIGHT = 96.42;
+const FRAME_TOP = 2.6;
+const FRAME_BOTTOM = 97.4;
+const OCEAN_COLOR = '#05adc8';
 
 const escapeHtml = (value: string) =>
   value.replace(/[&<>"']/g, character => `&#${character.charCodeAt(0)};`);
@@ -48,6 +61,8 @@ export function createMapEngine(L: typeof Leaflet, element: HTMLElement, options
   const toLatLng = ([x, y]: MapPoint) =>
     L.latLng(-(y / 100 * height) / 2 ** maxLevel, (x / 100 * width) / 2 ** maxLevel);
   const poster = L.latLngBounds(toLatLng([0, 100]), toLatLng([100, 0]));
+  const mapFrame = L.latLngBounds(toLatLng([FRAME_LEFT, FRAME_BOTTOM]), toLatLng([FRAME_RIGHT, FRAME_TOP]));
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   // Stop where the poster runs out of detail: about two device pixels per map pixel.
   const ratio = window.devicePixelRatio || 1;
@@ -61,15 +76,19 @@ export function createMapEngine(L: typeof Leaflet, element: HTMLElement, options
     zoomDelta: 0.75,
     wheelPxPerZoomLevel: 90,
     zoomControl: false,
-    maxBounds: poster.pad(0.4),
-    maxBoundsViscosity: 0.8,
+    maxBounds: mapFrame.pad(0.35),
+    maxBoundsViscosity: 0.85,
     bounceAtZoomLimits: false,
   });
   map.attributionControl.setPrefix(false);
+  // Seamless ocean mask right above tilePane (200) to hide Rockstar's white printable border.
+  const oceanPane = map.createPane(OCEAN_PANE);
+  oceanPane.style.zIndex = '250';
+  oceanPane.style.pointerEvents = 'none';
   // Below the marker pane, so a search area never covers a pin.
   map.createPane(AREA_PANE).style.zIndex = '590';
 
-  const fitZoom = () => Math.max(MIN_ZOOM, Math.min(maxZoom, map.getBoundsZoom(poster)));
+  const fitZoom = () => Math.max(MIN_ZOOM, Math.min(maxZoom, map.getBoundsZoom(mapFrame)));
   // How far out the visitor may go. Not set as the map's minimum: marker
   // clustering breaks when that limit changes after it has started.
   const farthest = () => Math.max(MIN_ZOOM, fitZoom() - 0.25);
@@ -85,7 +104,7 @@ export function createMapEngine(L: typeof Leaflet, element: HTMLElement, options
     const zoom = Math.max(fitZoom(), Math.min(maxZoom, map.getBoundsZoom(frame)));
     // On tall screens, end the view at the map frame instead of showing past it.
     const halfScreen = size.y / 2 / (height * 2 ** (zoom - maxLevel)) * 100;
-    const y = halfScreen < 50 ? Math.min(keysCenter[1], frameBottom - halfScreen) : 50;
+    const y = halfScreen < 50 ? Math.min(keysCenter[1], FRAME_BOTTOM - halfScreen) : 50;
     return { center: toLatLng([keysCenter[0], y]), zoom };
   }
 
@@ -105,6 +124,27 @@ export function createMapEngine(L: typeof Leaflet, element: HTMLElement, options
     attribution: '© Rockstar Games',
   }).addTo(map);
 
+  // Inverted ocean polygon covering everything outside the inner map frame.
+  L.polygon(
+    [
+      [toLatLng([-120, -120]), toLatLng([220, -120]), toLatLng([220, 220]), toLatLng([-120, 220])],
+      [
+        toLatLng([FRAME_LEFT, FRAME_TOP]),
+        toLatLng([FRAME_RIGHT, FRAME_TOP]),
+        toLatLng([FRAME_RIGHT, FRAME_BOTTOM]),
+        toLatLng([FRAME_LEFT, FRAME_BOTTOM]),
+      ],
+    ],
+    {
+      pane: OCEAN_PANE,
+      fillColor: OCEAN_COLOR,
+      fillOpacity: 1,
+      fillRule: 'evenodd',
+      stroke: false,
+      interactive: false,
+    },
+  ).addTo(map);
+
   const icon = (html: string, size: Leaflet.PointExpression = [44, 44], anchor?: Leaflet.PointExpression) =>
     L.divIcon({ className: styles.hit, html, iconSize: size, iconAnchor: anchor });
   const hidden = (text: string) => `<span class="sr-only">${escapeHtml(text)}</span>`;
@@ -117,19 +157,25 @@ export function createMapEngine(L: typeof Leaflet, element: HTMLElement, options
     spiderLegPolylineOptions: { color: '#f4eddf', weight: 1.5, opacity: 0.9 },
   };
 
+  const pinCategory = new WeakMap<Leaflet.Marker, MapCategory>();
+
   const pinLayer = L.markerClusterGroup({
     ...clusterDefaults,
     maxClusterRadius: PIN_RADIUS,
     iconCreateFunction: cluster => {
       const count = cluster.getChildCount();
-      return icon(`<span class="${styles.cluster}" aria-hidden="true">${count}</span>${hidden(fill(options.labels.group, { count }))}`);
+      const children = cluster.getAllChildMarkers();
+      const firstCat = children.length ? pinCategory.get(children[0]) : undefined;
+      const uniformCat = firstCat && children.every(child => pinCategory.get(child) === firstCat) ? firstCat : undefined;
+      const cls = classes(styles.cluster, uniformCat && styles[uniformCat]);
+      return icon(`<span class="${cls}" aria-hidden="true">${count}</span>${hidden(fill(options.labels.group, { count }))}`);
     },
   });
 
   // Search areas hang below their point, clear of a pin drawn on the same spot.
   const areaIcon = (count: number, label: string, selected = false) => icon(
-    `<span class="${classes(styles.area, selected && styles.areaSelected)}" aria-hidden="true">?<b>${count}</b></span>${hidden(label)}`,
-    [52, 40], [26, -14],
+    `<span class="${classes(styles.area, selected && styles.areaSelected)}" aria-hidden="true">${options.icons.area ?? '?'}<b>${count}</b></span>${hidden(label)}`,
+    [54, 40], [27, -14],
   );
   const areaCounts = new WeakMap<Leaflet.Marker, number>();
   const areaLayer = L.markerClusterGroup({
@@ -208,6 +254,15 @@ export function createMapEngine(L: typeof Leaflet, element: HTMLElement, options
     return icon(`<span class="${look}" aria-hidden="true">${options.icons[found ? 'found' : item.category]}</span>${hidden(label)}`);
   }
 
+  function pinTooltipHtml(item: LocalizedMapLocation, found: boolean) {
+    const sub = `${escapeHtml(item.region)} · ${escapeHtml(item.collection ?? options.labels.categories[item.category])}`;
+    const img = item.image
+      ? `<img class="${styles.tipThumb}" src="${escapeHtml(item.image.src)}" alt="" width="76" height="44" loading="lazy" />`
+      : '';
+    const done = found ? `<span class="${styles.tipFound}">✓ ${escapeHtml(options.labels.found)}</span>` : '';
+    return `<div class="${classes(styles.tipCard, styles[item.category])}">${img}<div class="${styles.tipBody}"><span class="${styles.tipMeta}"><i aria-hidden="true"></i>${sub}</span><strong>${escapeHtml(item.name)}</strong>${done}</div></div>`;
+  }
+
   function update({ pins: items, areas, found, selectedId, selectedRegion }: MapContent) {
     // Only touch markers that changed, so a fanned-out stack stays open.
     const wanted = new Set(items.map(item => item.id));
@@ -228,8 +283,20 @@ export function createMapEngine(L: typeof Leaflet, element: HTMLElement, options
       const existing = pins.get(item.id);
       if (!existing) {
         const marker = L.marker(toLatLng(item.position), {
-          icon: pinIcon(item, isFound, selected), title: item.name, riseOnHover: true, zIndexOffset: selected ? 1000 : 0,
+          icon: pinIcon(item, isFound, selected),
+          title: finePointer ? '' : item.name,
+          riseOnHover: true,
+          zIndexOffset: selected ? 1000 : 0,
         });
+        pinCategory.set(marker, item.category);
+        if (finePointer) {
+          marker.bindTooltip(pinTooltipHtml(item, isFound), {
+            direction: 'top',
+            offset: [0, -18],
+            opacity: 1,
+            className: styles.pinTooltip,
+          });
+        }
         marker.on('click', () => options.onSelect(item.id));
         marker.on('keypress', event => {
           if ((event as Leaflet.LeafletKeyboardEvent).originalEvent.key === 'Enter') options.onSelect(item.id);
@@ -239,6 +306,7 @@ export function createMapEngine(L: typeof Leaflet, element: HTMLElement, options
       } else if (existing.look !== look) {
         existing.marker.setIcon(pinIcon(item, isFound, selected));
         existing.marker.setZIndexOffset(selected ? 1000 : 0);
+        if (finePointer) existing.marker.setTooltipContent(pinTooltipHtml(item, isFound));
         existing.look = look;
       }
     }
@@ -252,8 +320,19 @@ export function createMapEngine(L: typeof Leaflet, element: HTMLElement, options
       areaLayer.addLayers(areas.map(area => {
         const label = fill(options.labels.area, { region: area.region, count: area.items.length });
         const marker = L.marker(toLatLng(area.position), {
-          icon: areaIcon(area.items.length, label, area.region === selectedRegion), title: label, pane: AREA_PANE,
+          icon: areaIcon(area.items.length, label, area.region === selectedRegion),
+          title: finePointer ? '' : label,
+          pane: AREA_PANE,
         });
+        if (finePointer) {
+          const tip = escapeHtml(fill(options.labels.searchAreaTag, { region: area.region, count: area.items.length }));
+          marker.bindTooltip(`<div class="${styles.areaTip}">${tip}</div>`, {
+            direction: 'top',
+            offset: [0, 10],
+            opacity: 1,
+            className: styles.pinTooltip,
+          });
+        }
         areaCounts.set(marker, area.items.length);
         marker.on('click', () => options.onSelectArea(area));
         marker.on('keypress', event => {
@@ -371,11 +450,20 @@ export function createMapEngine(L: typeof Leaflet, element: HTMLElement, options
     }
   }
 
+  function jumpToBounds(box: [MapPoint, MapPoint]) {
+    trip += 1;
+    const bounds = L.latLngBounds(toLatLng(box[0]), toLatLng(box[1]));
+    const covered = options.insets();
+    const fitted = map.getBoundsZoom(bounds, false, L.point(48 + covered.left + covered.right, 48 + covered.top + covered.bottom));
+    centerOn(bounds.getCenter(), Math.max(farthest(), Math.min(maxZoom, fitted)));
+  }
+
   return {
     update,
     focus,
     keepVisible,
     frame,
+    jumpToBounds,
     setGestures,
     /** Frames the places unless a few of them are already on screen. */
     frameIfHidden(points: MapPoint[]) {
@@ -385,10 +473,14 @@ export function createMapEngine(L: typeof Leaflet, element: HTMLElement, options
     },
     zoomIn: () => void map.zoomIn(),
     zoomOut: () => void map.setZoom(Math.max(farthest(), map.getZoom() - 0.75)),
-    showAll: () => void map.setView(poster.getCenter(), fitZoom()),
+    showAll: () => {
+      const covered = options.insets();
+      const fitted = map.getBoundsZoom(mapFrame, false, L.point(24 + covered.left + covered.right, 24 + covered.top + covered.bottom));
+      centerOn(mapFrame.getCenter(), Math.max(farthest(), Math.min(maxZoom, fitted)));
+    },
     showKeys: () => {
       const view = keysView();
-      map.setView(view.center, view.zoom);
+      centerOn(view.center, view.zoom);
     },
     destroy() {
       resize.disconnect();

@@ -1,10 +1,10 @@
-// The pieces of the map menu. Large screens show them in the panel beside the
-// icon rail; phones show them together in a drawer.
-import { Check, ChevronDown, EyeOff, Search, X } from 'lucide-react';
-import { forwardRef, useState } from 'react';
+// The pieces of the map menu. Large screens show them in a collapsible sidebar
+// (or compact icon rail); phones show them together in a slide-over drawer.
+import { Check, ChevronDown, Compass, Download, EyeOff, PanelLeftClose, Search, Upload, X } from 'lucide-react';
+import { forwardRef, useRef, useState } from 'react';
 
 import { cardCollectionGuide, cardCollections, mapLabels, type CardCollection, type LocalizedMapLocation, type MapCategory } from '@/app/lib/gta6-map';
-import { categories, categoryIcons, fill, type Filters } from './shared';
+import { categories, categoryIcons, fill, quickRegions, type Filters, type QuickRegion } from './shared';
 import styles from './gta6-map.module.css';
 
 const collections = Object.keys(cardCollections) as CardCollection[];
@@ -20,10 +20,15 @@ export type MenuProps = {
   found: Set<string>;
   total: number;
   showAreas: boolean;
+  activeQuickRegion?: string;
+  backupStatus?: string;
   onChange: (change: Partial<Filters>) => void;
   onToggleCategory: (category: MapCategory) => void;
   onShowAreas: (show: boolean) => void;
   onSelect: (item: LocalizedMapLocation) => void;
+  onJumpRegion: (region: QuickRegion) => void;
+  onExportProgress: () => void;
+  onImportProgress: (raw: string) => void;
   onReset: () => void;
 };
 
@@ -54,6 +59,51 @@ export function GuideTag({ locale, filters, onChange }: Pick<MenuProps, 'locale'
       <span>{t.guideFilter}</span> <X size={15} aria-hidden="true" />
       <span className="sr-only">{t.removeGuideFilter}</span>
     </button>
+  );
+}
+
+/** One-click camera jump to Leonida's 6 major regions without hiding pins. */
+export function QuickRegions({ locale, activeQuickRegion, onJumpRegion }: Pick<MenuProps, 'locale' | 'activeQuickRegion' | 'onJumpRegion'>) {
+  const t = mapLabels[locale];
+  return (
+    <div className={styles.quickBlock}>
+      <h2 className={styles.menuTitle}><Compass size={13} aria-hidden="true" /> {t.quickRegions}</h2>
+      <div className={styles.quickRegions}>
+        {quickRegions.map(region => (
+          <button key={region.id} type="button" aria-pressed={activeQuickRegion === region.id}
+            onClick={() => onJumpRegion(region)}>
+            {region.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Portable local progress export/import without needing an account. */
+export function ProgressBackup({ locale, backupStatus, onExportProgress, onImportProgress }: Pick<MenuProps,
+  'locale' | 'backupStatus' | 'onExportProgress' | 'onImportProgress'>) {
+  const t = mapLabels[locale];
+  const fileInput = useRef<HTMLInputElement>(null);
+  return (
+    <div className={styles.backup}>
+      <h3 className={styles.menuTitle}>{t.backupTitle}</h3>
+      <div className={styles.backupRow}>
+        <button type="button" onClick={onExportProgress}>
+          <Download size={15} aria-hidden="true" /> {t.exportProgress}
+        </button>
+        <button type="button" onClick={() => fileInput.current?.click()}>
+          <Upload size={15} aria-hidden="true" /> {t.importProgress}
+        </button>
+        <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={event => {
+          const file = event.target.files?.[0];
+          if (!file) return;
+          file.text().then(onImportProgress).catch(() => onImportProgress(''));
+          event.target.value = '';
+        }} />
+      </div>
+      {backupStatus && <p className={styles.status} role="status">{backupStatus}</p>}
+    </div>
   );
 }
 
@@ -147,11 +197,89 @@ export function Legend({ locale, open }: { locale: keyof typeof mapLabels; open?
       <ul>
         <li><span className={styles.legendExact} aria-hidden="true" />{t.legendExact}</li>
         <li><span className={styles.legendApproximate} aria-hidden="true" />{t.legendApproximate}</li>
-        <li><span className={styles.legendArea} aria-hidden="true">?</span>{t.legendArea}</li>
+        <li><span className={styles.legendArea} aria-hidden="true">⌖</span>{t.legendArea}</li>
       </ul>
     </details>
   );
 }
+
+/** Wide screens: full labelled sidebar with search, categories, quick jumps and backup. */
+export const MapDesktopSidebar = forwardRef<HTMLInputElement, MenuProps & { onCollapse: () => void }>(
+  function MapDesktopSidebar(props, searchRef) {
+    const { locale, filters, counts, found, total, onChange, onToggleCategory, onCollapse } = props;
+    const t = mapLabels[locale];
+    const hasSearch = Boolean(filters.query.trim()) || Boolean(filters.guide);
+    const hasAdvanced = filters.region !== 'all' || (filters.collection !== 'all' && filters.categories.includes('cards')) || !props.showAreas;
+
+    return (
+      <>
+        <div className={styles.sidebarHead}>
+          <SearchBox ref={searchRef} {...props} />
+          <button type="button" className={`${styles.close} ${styles.tip}`} aria-label={t.collapseSidebar}
+            data-tip={t.collapseSidebar} onClick={onCollapse}>
+            <PanelLeftClose size={19} aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className={styles.sidebarScroll}>
+          <button type="button" className={styles.progress} aria-pressed={filters.onlyMissing} title={t.foundToggle}
+            onClick={() => onChange({ onlyMissing: !filters.onlyMissing })}>
+            {filters.onlyMissing ? <EyeOff size={15} aria-hidden="true" /> : <Check size={15} aria-hidden="true" />}
+            <span aria-live="polite">{found.size} / {total} {t.found.toLowerCase()}</span>
+            <progress value={found.size} max={total} aria-hidden="true" />
+          </button>
+
+          <GuideTag {...props} />
+
+          {hasSearch && (
+            <div className={styles.resultsSection}>
+              <PlaceResults {...props} />
+            </div>
+          )}
+
+          <h2 className={styles.menuTitle}>{t.categoryHeading}</h2>
+          <ul className={styles.categoryList}>
+            <li>
+              <button type="button" aria-pressed={filters.categories.length === 0} onClick={() => onChange({ categories: [] })}>
+                <span>{t.all}</span> <small>{counts.get('all') ?? 0}</small>
+              </button>
+            </li>
+            {categories.map(key => {
+              const Icon = categoryIcons[key];
+              return (
+                <li key={key} className={styles[key]}>
+                  <button type="button" aria-pressed={filters.categories.includes(key)} onClick={() => onToggleCategory(key)}>
+                    <Icon size={16} aria-hidden="true" /> <span>{t.categories[key]}</span> <small>{counts.get(key) ?? 0}</small>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+
+          <QuickRegions {...props} />
+
+          <details className={styles.moreDetails} open={hasAdvanced || filters.categories.includes('cards') || undefined}>
+            <summary>{t.moreFilters} <ChevronDown size={15} aria-hidden="true" /></summary>
+            <div className={styles.moreBody}>
+              <FilterFields {...props} />
+              <ProgressBackup {...props} />
+            </div>
+          </details>
+
+          {!hasSearch && (filters.categories.length > 0 || filters.region !== 'all' || filters.onlyMissing) && (
+            <div className={styles.resultsSection}>
+              <h2 className={styles.menuTitle}>{t.places}</h2>
+              <PlaceResults {...props} />
+            </div>
+          )}
+
+          <Legend locale={locale} />
+          <p className={styles.shortcuts}>{t.shortcutsHint}</p>
+        </div>
+      </>
+    );
+  },
+);
 
 /** Phones: every filter in one drawer, with names, since nothing can be hovered. */
 export const MapDrawer = forwardRef<HTMLInputElement, MenuProps & { onClose: () => void }>(function MapDrawer(props, searchRef) {
@@ -195,7 +323,9 @@ export const MapDrawer = forwardRef<HTMLInputElement, MenuProps & { onClose: () 
           })}
         </ul>
 
+        <QuickRegions {...props} onJumpRegion={region => { props.onJumpRegion(region); onClose(); }} />
         <FilterFields {...props} />
+        <ProgressBackup {...props} />
         <h2 className={styles.menuTitle}>{t.places}</h2>
         <PlaceResults {...props} />
         <Legend locale={locale} />

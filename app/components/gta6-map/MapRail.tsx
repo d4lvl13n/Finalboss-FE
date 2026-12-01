@@ -1,10 +1,10 @@
-// Large screens: a thin column of icons, each named by a bubble on hover or
-// keyboard focus. Search and filters open a panel over the map only when asked.
-import { LayoutGrid, Search, SlidersHorizontal, X } from 'lucide-react';
+// Compact vertical icon rail (used when the desktop sidebar is collapsed).
+// Tooltips name each icon on hover and keyboard focus.
+import { LayoutGrid, PanelLeftOpen, Search, SlidersHorizontal, X } from 'lucide-react';
 import { forwardRef } from 'react';
 
 import { mapLabels } from '@/app/lib/gta6-map';
-import { FilterFields, GuideTag, Legend, PlaceResults, SearchBox, type MenuProps } from './MapSidebar';
+import { FilterFields, GuideTag, Legend, PlaceResults, ProgressBackup, QuickRegions, SearchBox, type MenuProps } from './MapSidebar';
 import { categories, categoryIcons } from './shared';
 import styles from './gta6-map.module.css';
 
@@ -13,10 +13,11 @@ export type PanelName = 'search' | 'filters';
 type RailProps = Pick<MenuProps, 'locale' | 'filters' | 'counts' | 'showAreas' | 'onChange' | 'onToggleCategory'> & {
   panel?: PanelName;
   onTogglePanel: (panel: PanelName) => void;
+  onExpandSidebar: () => void;
   className?: string;
 };
 
-export default function MapRail({ locale, filters, counts, showAreas, panel, onChange, onToggleCategory, onTogglePanel, className }: RailProps) {
+export default function MapRail({ locale, filters, counts, showAreas, panel, onChange, onToggleCategory, onTogglePanel, onExpandSidebar, className }: RailProps) {
   const t = mapLabels[locale];
   const named = (name: string) => ({ 'aria-label': name, 'data-tip': name });
   const searching = Boolean(filters.query.trim() || filters.guide);
@@ -25,6 +26,9 @@ export default function MapRail({ locale, filters, counts, showAreas, panel, onC
 
   return (
     <div className={`${styles.iconRail} ${className ?? ''}`} role="toolbar" aria-orientation="vertical" aria-label={t.menu}>
+      <button type="button" className={styles.tip} {...named(t.expandSidebar)} onClick={onExpandSidebar}>
+        <PanelLeftOpen size={19} aria-hidden="true" />
+      </button>
       <button type="button" className={styles.tip} {...named(t.searchPanel)} aria-expanded={panel === 'search'}
         data-active={searching} onClick={() => onTogglePanel('search')}>
         <Search size={19} aria-hidden="true" />
@@ -53,7 +57,7 @@ export default function MapRail({ locale, filters, counts, showAreas, panel, onC
   );
 }
 
-/** The panel that slides out beside the rail. */
+/** The panel that slides out beside the collapsed rail. */
 export const MapPanel = forwardRef<HTMLInputElement, MenuProps & { panel: PanelName; onClose: () => void }>(
   function MapPanel(props, searchRef) {
     const { locale, panel, onClose } = props;
@@ -74,7 +78,9 @@ export const MapPanel = forwardRef<HTMLInputElement, MenuProps & { panel: PanelN
             </>
           ) : (
             <>
+              <QuickRegions {...props} />
               <FilterFields {...props} />
+              <ProgressBackup {...props} />
               <Legend locale={locale} open />
             </>
           )}
