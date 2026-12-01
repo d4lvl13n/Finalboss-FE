@@ -179,3 +179,20 @@ Before choosing a slug:
 - JSON-LD structured data (VideoGame schema)
 - Canonical URLs
 - Open Graph tags
+
+## Ad Monetization Follow-Up (Review Dec 10–15, 2026)
+
+Deployed on Dec 1, 2026 (`c201a45` — site-wide Mediavine Journey upgrades: 300px article right rail with `article-rail-top` + sticky `article-rail-sticky` via `data-slot="sidebar"`, end-of-article/related slots, homepage sticky rail + 3 band slots, GTA 6 map ultrawide rails + below-map leaderboard, Game Hubs & Hardware `/gaming-laptops` + `/handhelds` slots; plus Journey dashboard: Desktop PageSpeed OFF, Mobile Header Offset `64px`).
+
+**Baseline (Oct 31 – Nov 29, 2026):**
+- Total: 26,593 views · $115.34 dashboard ($106.34 page-level CSV) · $4.00–$4.34 RPM · $0.45 CPM (90.6% US)
+- Ad Units split: Adhesion $53.01 (46%), Content $43.40 (37.6%), Video $18.93 (16.4%), **Sidebar $0.00 (0%)**
+- Under-monetized baselines: `/` ($0.20 RPM), `/game/gta-6/map` ($0.72 RPM), short articles `<12 imp/pv` ($1.83 RPM)
+
+**Checklist for Dec 10–15, 2026:**
+1. **Verify `Sidebar` unit revenue** in Mediavine Journey → Analytics → Ad Units (confirm `#sidebar_wrapper` via `data-slot="sidebar"` is earning and reporting properly; keep `Sidebar Selector` empty unless we decide to migrate off `data-slot="sidebar"`).
+2. **Compare RPM lift** vs Nov baseline on articles, `/` homepage, `/game/gta-6/map`, game hubs, and `/gaming-laptops` + `/handhelds`.
+3. **Check Google MCM status** (`window.$adManagementConfig.web.model.google` / `mcmStatusApproved` — was `false` on Dec 1, holding US CPM at ~$0.45). Follow up with Journey support if still `false`.
+4. **Verify GA4 connection & 2FA** in Mediavine Journey (`Devices (by revenue)` and `Sessions` were empty on Dec 1).
+5. **Check `finalboss.fr` monetization** if ready to register a separate Journey site UUID for the French domain (currently `app/layout.tsx` uses the `finalboss.io` UUID).
+
