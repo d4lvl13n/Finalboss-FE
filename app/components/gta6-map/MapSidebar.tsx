@@ -1,6 +1,6 @@
 // The pieces of the map menu. Large screens show them in a collapsible sidebar
 // (or compact icon rail); phones show them together in a slide-over drawer.
-import { Check, ChevronDown, Compass, Download, EyeOff, PanelLeftClose, Search, Upload, X } from 'lucide-react';
+import { Check, ChevronDown, Compass, Download, EyeOff, HelpCircle, PanelLeftClose, Search, Upload, X } from 'lucide-react';
 import { forwardRef, useRef, useState } from 'react';
 
 import { cardCollectionGuide, cardCollections, mapLabels, type CardCollection, type LocalizedMapLocation, type MapCategory } from '@/app/lib/gta6-map';
@@ -29,6 +29,7 @@ export type MenuProps = {
   onJumpRegion: (region: QuickRegion) => void;
   onExportProgress: () => void;
   onImportProgress: (raw: string) => void;
+  onBackupHelp: () => void;
   onReset: () => void;
 };
 
@@ -81,15 +82,26 @@ export function QuickRegions({ locale, activeQuickRegion, onJumpRegion }: Pick<M
 }
 
 /** Portable local progress export/import without needing an account. */
-export function ProgressBackup({ locale, backupStatus, onExportProgress, onImportProgress }: Pick<MenuProps,
-  'locale' | 'backupStatus' | 'onExportProgress' | 'onImportProgress'>) {
+export function ProgressBackup({ locale, backupStatus, onExportProgress, onImportProgress, onBackupHelp }: Pick<MenuProps,
+  'locale' | 'backupStatus' | 'onExportProgress' | 'onImportProgress' | 'onBackupHelp'>) {
   const t = mapLabels[locale];
   const fileInput = useRef<HTMLInputElement>(null);
   return (
     <div className={styles.backup}>
-      <h3 className={styles.menuTitle}>{t.backupTitle}</h3>
+      <span className={styles.backupSheen} aria-hidden="true" />
+      <div className={styles.backupHead}>
+        <h3 className={styles.backupTitle}>
+          <span className={styles.backupPulse} aria-hidden="true" />
+          {t.backupTitle}
+        </h3>
+        <button type="button" className={`${styles.backupHelp} ${styles.tip}`} aria-label={t.backupHelpLabel}
+          data-tip={t.backupHelpLabel} onClick={onBackupHelp}>
+          <HelpCircle size={14} aria-hidden="true" />
+        </button>
+      </div>
+      <p className={styles.backupHint}>{t.backupHint}</p>
       <div className={styles.backupRow}>
-        <button type="button" onClick={onExportProgress}>
+        <button type="button" className={styles.backupPrimary} onClick={onExportProgress}>
           <Download size={15} aria-hidden="true" /> {t.exportProgress}
         </button>
         <button type="button" onClick={() => fileInput.current?.click()}>
@@ -262,9 +274,10 @@ export const MapDesktopSidebar = forwardRef<HTMLInputElement, MenuProps & { onCo
             <summary>{t.moreFilters} <ChevronDown size={15} aria-hidden="true" /></summary>
             <div className={styles.moreBody}>
               <FilterFields {...props} />
-              <ProgressBackup {...props} />
             </div>
           </details>
+
+          <ProgressBackup {...props} />
 
           {!hasSearch && (filters.categories.length > 0 || filters.region !== 'all' || filters.onlyMissing) && (
             <div className={styles.resultsSection}>

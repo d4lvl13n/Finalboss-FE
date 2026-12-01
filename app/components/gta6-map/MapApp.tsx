@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, EyeOff, Map as MapIcon, Maximize2, Minus, Plus, Search, SlidersHorizontal, TreePalm, X } from 'lucide-react';
+import { AlertCircle, Check, CheckCircle2, EyeOff, Info, Map as MapIcon, Maximize2, Minus, Plus, Search, SlidersHorizontal, TreePalm, X } from 'lucide-react';
 
 import { leonidaMap, mapLabels, type LocalizedMapLocation, type MapCategory, type MapPoint } from '@/app/lib/gta6-map';
 import { gta6MapDataPath } from '@/app/lib/gta6-map-paths';
@@ -29,6 +29,7 @@ const stickyAds = '.adhesion_wrapper, #adhesion_mobile_wrapper, #adhesion_tablet
 
 /** A tap on the map keeps the view; any other choice travels to the place. */
 type Selection = { id: string; travel: boolean; request: number };
+type MapToast = { id: number; tone: 'success' | 'info' | 'error'; title: string; body: string; duration: number };
 
 function useMediaQuery(query: string, fallback = false) {
   const [matches, setMatches] = useState(fallback);
@@ -79,6 +80,7 @@ export default function MapApp({
   const [zoomState, setZoomState] = useState({ canZoomIn: true, canZoomOut: true });
   const [copyStatus, setCopyStatus] = useState('');
   const [backupStatus, setBackupStatus] = useState('');
+  const [toast, setToast] = useState<MapToast>();
   const [activeQuickRegion, setActiveQuickRegion] = useState<string>();
   const narrow = useMediaQuery(narrowQuery);
   const wide = useMediaQuery(wideQuery, true);
@@ -90,6 +92,8 @@ export default function MapApp({
   const stage = useRef<HTMLDivElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const hintTimer = useRef<number>();
+  const toastTimer = useRef<number>();
+  const toastSeq = useRef(0);
   const requests = useRef(0);
   const pendingView = useRef<'reveal' | 'region' | 'all'>();
 
@@ -367,6 +371,23 @@ export default function MapApp({
     setCopyStatus('');
   }
 
+  function dismissToast() {
+    window.clearTimeout(toastTimer.current);
+    setToast(undefined);
+  }
+
+  function showToast(tone: MapToast['tone'], title: string, body: string, duration = 9500) {
+    toastSeq.current += 1;
+    setToast({ id: toastSeq.current, tone, title, body, duration });
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(undefined), duration);
+  }
+
+  useEffect(() => () => {
+    window.clearTimeout(toastTimer.current);
+    window.clearTimeout(hintTimer.current);
+  }, []);
+
   function exportProgress() {
     const json = serializeProgressBackup(found);
     const blob = new Blob([json], { type: 'application/json' });
@@ -377,6 +398,11 @@ export default function MapApp({
     link.click();
     URL.revokeObjectURL(url);
     setBackupStatus(t.exported);
+    showToast(
+      'success',
+      t.backupExportToastTitle,
+      found.size > 0 ? fill(t.backupExportToastBody, { count: found.size }) : t.backupExportEmptyBody,
+    );
   }
 
   function importProgress(raw: string) {
@@ -384,10 +410,17 @@ export default function MapApp({
     const parsed = parseProgressBackup(raw, validIds);
     if (!parsed) {
       setBackupStatus(t.importError);
+      showToast('error', t.importError, t.backupErrorToastBody);
       return;
     }
     persistFound(new Set(parsed));
-    setBackupStatus(fill(t.importSuccess, { count: parsed.length }));
+    const summary = fill(t.importSuccess, { count: parsed.length });
+    setBackupStatus(summary);
+    showToast('success', summary, t.backupImportToastBody);
+  }
+
+  function showBackupHelp() {
+    showToast('info', t.backupHelpLabel, t.backupHelpBody, 11000);
   }
 
   async function copyLocation(id: string) {
@@ -410,7 +443,8 @@ export default function MapApp({
     if (event.key === 'Escape') {
       const from = event.target as Node;
       if (from !== document.body && !root.current?.contains(from)) return;
-      if (drawerOpen) setDrawerOpen(false);
+      if (toast) dismissToast();
+      else if (drawerOpen) setDrawerOpen(false);
       else if (selection) clearSelection();
       else if (panel) setPanel(undefined);
       else if (appMode) exitApp();
@@ -513,6 +547,7 @@ export default function MapApp({
     onJumpRegion: jumpToRegion,
     onExportProgress: exportProgress,
     onImportProgress: importProgress,
+    onBackupHelp: showBackupHelp,
     onReset: resetFilters,
   };
 
@@ -700,6 +735,30 @@ export default function MapApp({
           })}
         </div>
       </div>
+
+      {toast && (
+        <div key={toast.id} className={styles.toast} data-tone={toast.tone}
+          role={toast.tone === 'error' ? 'alert' : 'status'} aria-live="polite"
+          onMouseEnter={() => window.clearTimeout(toastTimer.current)}
+          onMouseLeave={() => {
+            window.clearTimeout(toastTimer.current);
+            toastTimer.current = window.setTimeout(() => setToast(undefined), 4000);
+          }}>
+          <span className={styles.toastIcon} aria-hidden="true">
+            {toast.tone === 'success' ? <CheckCircle2 size={18} />
+              : toast.tone === 'error' ? <AlertCircle size={18} />
+                : <Info size={18} />}
+          </span>
+          <div className={styles.toastBody}>
+            <strong>{toast.title}</strong>
+            <p>{toast.body}</p>
+          </div>
+          <button type="button" className={styles.toastClose} aria-label={t.dismissToast} onClick={dismissToast}>
+            <X size={16} aria-hidden="true" />
+          </button>
+          <span className={styles.toastBar} style={{ animationDuration: `${toast.duration}ms` }} aria-hidden="true" />
+        </div>
+      )}
     </div>
   );
 }
