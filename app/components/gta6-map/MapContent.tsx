@@ -206,6 +206,8 @@ function OverviewContent({ locale, locations, stats }: { locale: Locale; locatio
         <Places locale={locale} items={locations} onCategoryPage={false} />
       </section>
 
+      <MapAd id="gta6-map-content-4" label={t.ad} />
+
       <Questions title={copy.faqTitle} items={copy.faq(stats)} />
 
       <MapAd id="gta6-map-content-3" label={t.ad} />

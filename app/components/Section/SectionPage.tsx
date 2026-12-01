@@ -118,7 +118,7 @@ export default function SectionPage({
             </div>
 
             <aside className="fb-section-rail">
-              <div className="fb-section-rail-in">
+              <div className="fb-section-rail-top">
                 <AdSlot id="rail" format="rail" />
                 {/* Always something useful here, so the column is never an empty
                     gap when no ad fills the slot above. */}
@@ -130,6 +130,9 @@ export default function SectionPage({
                     </Link>
                   ))}
                 </nav>
+              </div>
+              <div className="fb-section-rail-sticky">
+                <AdSlot id="rail-2" format="rail" />
               </div>
             </aside>
           </div>

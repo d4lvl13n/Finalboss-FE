@@ -58,12 +58,20 @@ export default function MapPageShell({ category }: { category?: MapPageCategory 
   return (
     <>
       <Header />
-      <main id="top" className={styles.page}>
+      <main id="top" className={`${styles.page} fb-wide-page`}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, '\\u003c') }} />
         <div id="mediavine-settings" data-blocklist-universal-player-desktop="1" data-blocklist-universal-player-mobile="1" />
         {/* Without JavaScript the map is a still picture and the list carries the content. */}
         <noscript dangerouslySetInnerHTML={{ __html: `<style>.${styles.scripted}{display:none!important}.${styles.app}{grid-template-columns:1fr!important}.${styles.stage}{grid-column:1!important}</style>` }} />
         <div className={styles.shell}>
+          <aside className={styles.leftRail} aria-label={t.ad}>
+            <MapAd variant="leftRail" id="gta6-map-left-rail-1" label={t.ad} />
+            <div className={styles.railStickyTrack}>
+              <div className={styles.railSticky}>
+                <MapAd variant="leftRail" id="gta6-map-left-rail-2" label={t.ad} />
+              </div>
+            </div>
+          </aside>
           <div className={styles.column}>
             <nav className={styles.crumbs} aria-label={copy.breadcrumb}>
               <ol>
@@ -85,11 +93,17 @@ export default function MapPageShell({ category }: { category?: MapPageCategory 
             </header>
             <MapApp locale={locale} total={stats.total} regions={stats.regions} initialCategory={category}
               categoryCounts={Object.fromEntries(categories.map(key => [key, stats.byCategory[key].total])) as Record<typeof categories[number], number>} />
+            <MapAd variant="leaderboard" id="gta6-map-below-map" label={t.ad} />
             <MapContent locale={locale} category={category} locations={locations} stats={stats} />
           </div>
           <aside className={styles.rail} aria-label={t.ad}>
-            <MapAd rail id="gta6-map-rail-1" label={t.ad} />
-            <MapAd rail id="gta6-map-rail-2" label={t.ad} />
+            <MapAd variant="rail" id="gta6-map-rail-1" label={t.ad} />
+            <MapAd variant="rail" id="gta6-map-rail-2" label={t.ad} />
+            <div className={styles.railStickyTrack}>
+              <div className={styles.railSticky}>
+                <MapAd variant="rail" id="gta6-map-rail-3" label={t.ad} />
+              </div>
+            </div>
           </aside>
         </div>
       </main>
