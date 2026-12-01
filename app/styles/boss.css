@@ -132,6 +132,10 @@
 .fb-article .prose td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .fb-article #article-body .fb-quick-answer { background: var(--gold); color: var(--ink); border: 0; padding: 24px 26px; margin: 0 0 30px; clip-path: var(--notch); font-weight: 600; }
 .fb-article #article-body .fb-quick-answer :is(a, strong, b) { color: var(--ink); }
+.fb-article #article-body .fb-faq { margin: 2.5em 0 2em; }
+.fb-article #article-body .fb-faq .fb-faq-item { background: var(--stone); border-left: 4px solid var(--gold); padding: 16px 20px; margin: 0 0 14px; }
+.fb-article #article-body .fb-faq .fb-faq-item h3 { margin: 0 0 8px; font-size: 1.08rem; color: var(--bone); }
+.fb-article #article-body .fb-faq .fb-faq-item p:last-child { margin-bottom: 0; }
 .fb-article .article-toc summary { color: var(--gold); }
 .fb-article details.article-toc { border-color: var(--line); }
 .fb-article .prose .custom-pros-cons .pros-section, .fb-article .prose .custom-pros-cons .cons-section { background: var(--stone); border-color: var(--line); border-radius: 0; }

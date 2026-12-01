@@ -8,6 +8,8 @@ import { notFound } from 'next/navigation';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import { WEBSITE_ID, absoluteUrl, publisherRef } from '../lib/seo';
+import { faqJsonLd } from '../lib/jsonld';
+import { extractArticleFaq } from '../lib/extractFaq';
 import { normalizeWordPressImageSrc } from '../lib/imageUrl';
 import { decodeEntities } from '../lib/categoryHref';
 import { extractReviewConfig } from '../components/Article/reviewConfig';
@@ -463,15 +465,26 @@ export default async function ArticlePage({ params }: PageProps) {
             : {}),
         };
 
+  const faqItems = extractArticleFaq(contentHtml);
+  const faqSchema = faqItems.length >= 2 ? faqJsonLd(faqItems) : null;
+
   return (
     <>
       <Header />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(postSchema),
+          __html: JSON.stringify(postSchema).replace(/</g, '\\u003c'),
         }}
       />
+      {faqSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c'),
+          }}
+        />
+      )}
       {/* The article's one BreadcrumbList is emitted by the visible breadcrumb (Breadcrumbs.tsx). */}
       <ArticleContent article={article} extras={extras} />
       <Footer />

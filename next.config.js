@@ -283,6 +283,47 @@ const nextConfig = {
         destination: '/onimusha-way-of-the-sword-defense-blaze-and-issen-guide',
         permanent: true,
       },
+      // Content audit consolidation 2026-12-01 (GTA 6 & OOT duplicates retired into canonical guides)
+      {
+        source: '/grand-theft-auto-vi-missables-checklist-for-chapters-1-5',
+        destination: '/gta-6-missables',
+        permanent: true,
+      },
+      {
+        source: '/grand-theft-auto-vi-how-to-find-all-20-kitty-litter-labs',
+        destination: '/gta-6-kitty-litter-labs',
+        permanent: true,
+      },
+      {
+        source: '/the-legend-of-zelda-ocarina-of-time-remake-all-10-magic-bean-locations',
+        destination: '/zelda-oot-switch-2-magic-beans-soft-soil',
+        permanent: true,
+      },
+      {
+        source: '/the-legend-of-zelda-ocarina-of-time-how-to-find-all-10-big-poes',
+        destination: '/zelda-oot-switch-2-big-poe-bottle',
+        permanent: true,
+      },
+      {
+        source: '/the-legend-of-zelda-ocarina-of-time-how-to-get-all-bag-upgrades',
+        destination: '/zelda-oot-switch-2-bomb-bag-bullet-bag-capacity-upgrades',
+        permanent: true,
+      },
+      {
+        source: '/the-legend-of-zelda-ocarina-of-time-how-to-beat-both-shooting-galleries',
+        destination: '/zelda-oot-switch-2-horseback-archery-shooting-galleries',
+        permanent: true,
+      },
+      {
+        source: '/the-legend-of-zelda-ocarina-of-time-remake-get-the-biggoron-sword-all-trades',
+        destination: '/zelda-oot-switch-2-biggoron-sword-trading-sequence',
+        permanent: true,
+      },
+      {
+        source: '/the-legend-of-zelda-ocarina-of-time-great-deku-tree-walkthrough',
+        destination: '/zelda-oot-switch-2-deku-tree-walkthrough',
+        permanent: true,
+      },
       // Content audit consolidation 2026-10-21 (duplicates retired into keepers)
       {
         source: '/gears-of-war-e-day-review-great-shooting-too-much-downtime',
