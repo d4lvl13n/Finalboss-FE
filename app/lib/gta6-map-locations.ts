@@ -382,9 +382,13 @@ export const additionalLocations: AddedMapLocation[] = [
       en: "Look for the yellow house next to the fire station on NW 10th Avenue. Go over the red fence by the fire trucks and follow the side of the house to the back door. The Chromium W-10 is in the open gun case on the bed. Take the yellow-and-black Toros from the front yard on your way out.",
       fr: "Sur NW 10th Avenue, cherchez la maison jaune à côté de la caserne de pompiers. Passez par-dessus la grille rouge près des camions, puis longez la maison jusqu’à la porte arrière. La W-10 Chromium est dans la mallette ouverte sur le lit. En repartant, prenez la Toros jaune et noire dans la cour devant la maison.",
     },
-    guide: {"en": "/gta-6-gang-operations#locations-by-gang", "fr": "/gta-6-operations-de-gangs-dans-39-emplacements-et-comment-tous-les-nettoyer-pour-les-100#locations-by-gang"},
+    guide: {"en": "/gta-6-pegassi-charred-toros-location", "fr": "/gta-6-urus-jaune-pegassi-charred-toros-la-perle"},
     position: [3968, 3609],
     verifiedInVideo: true,
+    image: {
+      file: {"en": "https://backend.finalboss.io/wp-content/uploads/2026/12/gta-6-urus-finalboss-pegassi-charred-toros-stockyard.webp", "fr": "https://backend.finalboss.fr/wp-content/uploads/2026/12/gta-6-urus-finalboss-pegassi-charred-toros-stockyard.webp"},
+      alt: {"en": "Yellow Pegassi Charred Toros outside Stockyard Pay ’n’ Spray", "fr": "Pegassi Charred Toros jaune devant le Pay ’n’ Spray de Stockyard"},
+    },
   },
   {
     id: "crowex-kaleidoscope-casanova",
