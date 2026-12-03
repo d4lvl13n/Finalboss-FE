@@ -374,6 +374,26 @@ export const sectorPoints: Partial<Record<string, MapPoint>> = {
 
 export const additionalLocations: AddedMapLocation[] = [
   {
+    id: "black-widow-emerus-d38",
+    name: { en: "Black Widow Emerus · Container D-38", fr: "Black Widow Emerus · Conteneur D-38" },
+    category: "secrets",
+    region: "Port VC",
+    directions: {
+      en: "In the northeast container yard at Port Vice City, look for D-38 painted beside the Sterling security SUV. Cut the lock on the yellow SCOOP container at ground level with the Chapter 3 Cut-Off Tool. Drive out through the truck gate by the STOP marking.",
+      fr: "Dans le parc à conteneurs au nord-est de Port Vice City, cherchez D-38 peint à côté du SUV de sécurité Sterling. Ouvrez le conteneur jaune SCOOP au sol avec la meuleuse du chapitre 3. Ressortez par la grille des camions, au niveau du STOP peint au sol.",
+    },
+    guide: { en: "/gta-6-black-widow-emerus", fr: "/gta-6-black-widow-emerus" },
+    position: [4694, 4403],
+    verifiedInVideo: true,
+    image: {
+      file: "/gta-6-map/locations/black-widow-emerus-d38.webp",
+      alt: {
+        en: "Black Widow Emerus inside the opened D-38 SCOOP container beside the Sterling security SUV",
+        fr: "Black Widow Emerus dans le conteneur SCOOP D-38 ouvert, à côté du SUV de sécurité Sterling",
+      },
+    },
+  },
+  {
     id: "charred-toros-chromium-w10-la-perle",
     name: {"en": "Charred Toros & Chromium W-10", "fr": "Charred Toros et W-10 Chromium"},
     category: "secrets",
